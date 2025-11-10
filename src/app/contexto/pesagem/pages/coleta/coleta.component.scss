@@ -1,0 +1,72 @@
+@import "cores.scss";
+
+section {
+
+  display: flex;
+
+  background-color: #fff;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-left: 20px;
+
+  article{
+    display:flex;
+    flex-direction: column;
+    justify-content: space-around;
+    max-height: 600px;
+    margin-top: 20px;
+
+    .container-pesquisa{
+      display: flex;
+      flex-direction: column;
+
+      nz-option-container{
+        height: 400px;
+      }
+    }
+
+    .container{
+      border: $cinzaTerciario;
+      border-width: 1px;
+      border-style: solid;
+      border-radius: 4px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    form{
+      padding: 15px;
+    }
+
+    .descricao{
+      display: flex;
+      div {
+        margin-bottom: 5px;
+        align-items: center;
+        margin-left: 10px;
+      }
+    }
+  }
+}
+
+i{
+  margin-right: 10px;
+  color: $laranja;
+}
+
+.container{
+  .descricao{
+    display: flex;
+    div {
+      font-size: 20px;
+      margin-bottom: 5px;
+      align-items: center;
+      margin-left: 10px;
+    }
+  }
+}
+
+.texto {
+  font-size: 20px;
+}

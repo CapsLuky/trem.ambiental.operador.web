@@ -1,0 +1,74 @@
+<section>
+  <article>
+
+  </article>
+  <article>
+
+    <p-table #dt [value]="pesagemHistoricoLista" dataKey="id" [rows]="20" [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10,25,50]" [loading]="tabelaLoad" styleClass="p-datatable-customers" [paginator]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+
+    <ng-template pTemplate="caption">
+      <div class="p-d-flex">
+          <button type="button" pButton pRipple icon="pi pi-file-excel" (click)="onExportarParaExcel()" class="p-button-success p-mr-2"  pTooltip="XLS" tooltipPosition="bottom"></button>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="caption">
+      <div >
+        <!-- <span>Histórico de pesagem. Filtro:</span>
+        <nz-range-picker nzFormat="dd/MM/yyyy"></nz-range-picker> -->
+        <span>Exportar</span>
+        <a style="cursor: pointer" (click)="onExportarParaExcel()">
+          <i nz-icon nzType="file-excel" style="font-size: 26px;" nzTheme="twotone"></i>
+        </a>
+      </div>
+    </ng-template>
+      <ng-template pTemplate="header">
+          <tr>
+            <th nzWidth="50px">Id</th>
+            <th nzWidth="100px">
+                Operador
+                <p-columnFilter type="text" field="operador"></p-columnFilter>
+            </th>
+            <th nzWidth="100px">
+              Cliente
+              <p-columnFilter type="text" field="cliente"></p-columnFilter>
+            </th>
+            <th nzWidth="100px">
+              Reciclável
+              <p-columnFilter type="text" field="reciclavel"></p-columnFilter>
+            </th>
+            <th nzWidth="100px">Peso</th>
+            <th nzWidth="90px" class="p-d-flex p-jc-between p-ai-center">
+              Pontos
+            </th>
+            <th>
+              Data lançamento
+              <p-columnFilter type="date" field="dataLancamento" display="menu"></p-columnFilter>
+            </th>
+            <th nzWidth="100px">
+              Cancelado
+              <p-columnFilter type="boolean" field="cancelado" display="menu"></p-columnFilter>
+          </th>
+            <th *ngIf="adminLogado">Ação</th>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-data>
+          <tr>
+            <td>{{ data.id }}</td>
+            <td>{{ data.operador }}</td>
+            <td>{{ data.cliente }}</td>
+            <td>{{ data.reciclavel }}</td>
+            <td>{{ data.peso }}</td>
+            <td>{{ data.ponto }}</td>
+            <td>{{ data.dataLancamento}}</td>
+            <!-- <td>{{ data.dataLancamento | date:"short" : "UTC -3" : "pt"}}</td> -->
+            <td><label nzDisabled nz-checkbox [(ngModel)]="data.cancelado"></label></td>
+            <!-- <td>{{ data.dataCancelado }}</td> -->
+            <td *ngIf="adminLogado"><a (click)="onBtnCancelarLancamento(data.id)">Cancelar Lançamento</a></td>
+          </tr>
+      </ng-template>
+    </p-table>
+  </article>
+</section>

@@ -1,0 +1,101 @@
+<section>
+  <article>
+    <span class="font-medio">Didite o código do pedido</span>
+    <nz-input-number
+      [nzMin]="0"
+      [nzStep]="1"
+      [(ngModel)]="idPedido"
+      (keyup.enter)="onBtnPesquisarPedido()"
+    ></nz-input-number>
+    <button
+      nz-button
+      nzType="default"
+      [disabled]="onBtnPesquisarPedidoDisabled"
+      [nzLoading]="onBtnPesquisarPedidoLoad"
+      (click)="onBtnPesquisarPedido()"
+    >
+      Pesquisar
+    </button>
+  </article>
+
+  <ng-container *ngIf="pedido.idPedido !== 0">
+    <nz-spin [nzSpinning]="onBtnPesquisarPedidoLoad">
+      <article>
+        <div>
+          <div class="titulo">
+            <h4 nz-typography>
+              {{ pedido.nomeUsuario }}
+            </h4>
+          </div>
+
+          <div class="font-medio espaco">
+            <label>Pedido &nbsp;</label>
+
+            <label *ngIf="pedido.pedidoStatus !== 1; else selecioneStatus">
+             <strong>{{statusSelecionado?.nome}}</strong>
+            </label>
+
+            <ng-template #selecioneStatus>
+              <nz-select
+                nzShowSearch
+                nzPlaceHolder="Selecione um item"
+                [(ngModel)]="statusSelecionado"
+                [nzLoading]="onStatusLoad"
+                (ngModelChange)="onStatusSelecionado()"
+              >
+                <nz-option
+                  *ngFor="let reciclavel of statusLista"
+                  [nzLabel]="reciclavel.nome"
+                  [nzValue]="reciclavel"
+                >
+                  {{ reciclavel.nome }}
+                </nz-option>
+              </nz-select>
+            </ng-template>
+          </div>
+
+          <div class="font-medio espaco">
+            <label>Data do pedido: &nbsp;</label>
+            <label>{{ pedido.dataPedido | date: "dd/MM/yyyy" }}</label>
+          </div>
+          <div class="font-medio espaco">
+            <label>Validade do pedido: &nbsp;</label>
+            <label>{{ pedido.validade | date: "dd/MM/yyyy" }}</label>
+          </div>
+          <div class="font-medio espaco">
+            <label for="">Ultima atualização: &nbsp;</label>
+            <label>{{ pedido.validade | date: "dd/MM/yyyy" }}</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="lista">
+            <nz-list nzSize="large" nzBordered nzHeader="Itens do pedidos">
+              <nz-list-item class="font-medio" *ngFor="let item of pedido.items">
+                {{ item.quantidade }} {{ item.produtoNome }},
+                {{ item.valorTotal }}
+              </nz-list-item>
+            </nz-list>
+          </div>
+          <div class="font-medio">
+            <label>Total: {{ pedido.valorTotal }}</label>
+          </div>
+        </div>
+      </article>
+
+      <article nz-row>
+        <button
+          class="btn_finalizar"
+          [disabled]="onBtnFecharPedidoDisable"
+          nz-button
+          nzType="default"
+          [nzLoading]="onBtnFinalizarPedidoLoad"
+          (click)="onFinalizarPedido()"
+        >
+          Finalizar Pedido
+        </button>
+      </article>
+    </nz-spin>
+  </ng-container>
+
+</section>

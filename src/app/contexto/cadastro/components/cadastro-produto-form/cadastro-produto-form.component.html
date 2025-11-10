@@ -1,0 +1,122 @@
+<nz-drawer
+  [nzBodyStyle]="{ overflow: 'auto' }"
+  [nzMaskClosable]="false"
+  [nzWidth]="400"
+  [nzVisible]="visivel"
+  nzTitle="Adicionar produto da loja"
+  [nzFooter]="footerTpl"
+  (nzOnClose)="onFechar()"
+>
+
+<form nz-form #cadastroForm="ngForm" [nzLayout]="'vertical'" *nzDrawerContent (keyup.enter)="onKeyupEnter()">
+  <nz-form-item>
+    <nz-form-label>Nome do produto</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="O nome é obrigatório">
+      <input nz-input
+             placeholder="Nome do produto"
+             #nome="ngModel"
+             name="nome"
+             [(ngModel)]="produto.nome"
+             required />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Descrição</nz-form-label>
+    <nz-form-control>
+      <textarea nz-input
+                placeholder="Descrição do produto"
+                #descricao="ngModel"
+                name="descricao"
+                rows="2"
+                [(ngModel)]="produto.descricao">
+        </textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Valor em pontos</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="O pontos são obrigatórios">
+      <nz-input-number placeholder="Valor"
+                       #valorPontos="ngModel"
+                       name="valorPontos"
+                       [nzMin]="1"
+                       [nzStep]="10"
+                       [(ngModel)]="produto.valorPontos"
+                       required>
+        </nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Validade em dias</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="A validade é obrigatória">
+      <nz-input-number placeholder="Dias"
+                       #validade="ngModel"
+                       name="validade"
+                       [nzMin]="1"
+                       [nzStep]="10"
+                       [(ngModel)]="produto.validade"
+                       required>
+        </nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Tipo do produto</nz-form-label>
+    <nz-form-control nzHasFeedback
+                     nzErrorTip="O tipo é obrigatório"
+                     [nzValidateStatus]="onStatusCombobox">
+      <nz-input-group>
+        <nz-select class="select"
+                   nzPlaceHolder="Escolha o tipo"
+                   [(ngModel)]="produto.tipo"
+                   name="tipo"
+                   required
+                   (ngModelChange)="onProdutoTipoSelecionado($event)">
+          <nz-option *ngFor="let produto of produtoTipoLista"
+                  [nzLabel]="produto.nome"
+                  [nzValue]="produto.valor">
+          {{produto.nome}}
+          </nz-option>
+        </nz-select>
+    </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Quantidade em estoque</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="A quantidade é obrigatóra">
+      <nz-input-number placeholder="Quantidade"
+                       #validade="ngModel"
+                       name="quantidadeEstoque"
+                       [nzMin]="0"
+                       [nzStep]="10"
+                       [(ngModel)]="produto.quantidadeEstoque"
+                       required>
+        </nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label>Considerar o estoque baixo</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="A quantidade é obrigatóra">
+      <nz-input-number placeholder="Quantidade estoque baixo"
+                       #validade="ngModel"
+                       name="quantidadeEstoqueBaixo"
+                       [nzMin]="1"
+                       [nzStep]="10"
+                       [(ngModel)]="produto.quantidadeEstoqueBaixo"
+                       required>
+        </nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+</form>
+
+
+<ng-template #footerTpl>
+  <div style="float: right">
+    <button nz-button
+      style="margin-right: 8px;"
+      (click)="onFechar()">CANCELAR</button>
+    <button nz-button
+      nzType="primary"
+      [nzLoading]="processando"
+      [disabled]="formInvalido && cadastroForm.invalid"
+      (click)="onBtnSalvar()">SALVAR</button>
+  </div>
+</ng-template>
