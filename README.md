@@ -343,3 +343,13 @@ Os artefatos serão gerados no diretório `dist/web-operador/`.
 - First Contentful Paint: < 1.5s
 
 ---
+
+---
+
+## 📞 Contato
+
+Para mais informações sobre este projeto, entre em contato:
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lucianorodriguess/)
+
+---
