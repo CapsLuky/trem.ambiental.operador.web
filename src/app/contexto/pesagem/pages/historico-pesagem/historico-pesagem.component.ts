@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { TableFilter } from '../../../../common/table-filter';
 import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntil, finalize } from 'rxjs/operators';
@@ -21,6 +22,7 @@ import { NzModalService } from 'ng-zorro-antd/modal';
     standalone: false
 })
 export class HistoricoPesagemComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('collections', () => this.onBuscarPesagemHistorico());
 
   public tabelaLoad = false;
   private btnModalConfirmarLoad = false;
@@ -67,10 +69,7 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
           this.pesagemHistoricoLista = [...resp.payload];
           this.listOfDisplayData= [...resp.payload];
-          this.pesagemHistoricoLista.forEach(e => {
-           e.dataLancamento = moment(e.dataLancamento).format('DD/MM/YYYY HH:mm');
-           e.dataCancelado = e.dataCancelado ? moment(e.dataCancelado).format('DD/MM/YYYY HH:mm') : '';
-          });
+
           this.table.data = this.pesagemHistoricoLista;
 
           if (resp.messages.length > 0)
@@ -79,7 +78,7 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
         else {
           this.pesagemHistoricoLista = [];
           this.table.data = this.pesagemHistoricoLista;
-          this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, {nzDuration: 0});
         }
       }
     );
@@ -87,10 +86,10 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
   onBtnCancelarLancamento(lancamentoId: number): void {
     this.modal.confirm({
-      nzTitle: 'Confirme',
-      nzContent: 'Deseja <b>cancelar</b> este lançamento?',
-      nzOkText: 'CONFIRMAR',
-      nzCancelText: 'CANCELAR',
+      nzTitle: this.i18n.t('Confirme'),
+      nzContent: this.i18n.t('Deseja <b>cancelar</b> este lançamento?'),
+      nzOkText: this.i18n.t('CONFIRMAR'),
+      nzCancelText: this.i18n.t('CANCELAR'),
       nzOkLoading: this.btnModalConfirmarLoad,
       nzOnOk: () => this.btnConfirmarCancelamento(lancamentoId)
     });
@@ -116,7 +115,7 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         }
         else {
-          this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, {nzDuration: 0});
         }
       }
     );
@@ -124,8 +123,14 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
   public async onExportarParaExcel(): Promise<void> {
     const fields = ['id', 'operador', 'cliente', 'reciclavel', 'peso', 'ponto', 'dataLancamento', 'cancelado', 'dataCancelado'] as const;
-    const rows = this.table.rows.map(item => fields.map(field => item[field]));
-    await writeXlsxFile([[...fields], ...rows]).toFile('HistoricoPesagem.xlsx');
+    const headers = ['Id', 'Operador', 'Cliente', 'Reciclável', 'Peso', 'Pontos', 'Data lançamento', 'Cancelado', 'Data de cancelamento'].map(h => this.i18n.t(h));
+    const rows = this.table.rows.map(item => fields.map(field => {
+      const value = item[field];
+      if (field.startsWith('data') || String(field) === 'validade') return value ? this.i18n.date(String(value), 'dd/MM/yyyy HH:mm') : '';
+      if (typeof value === 'boolean') return this.i18n.t(value ? 'Sim' : 'Não');
+      return value;
+    }));
+    await writeXlsxFile([headers, ...rows]).toFile(this.i18n.t('HistoricoPesagem.xlsx'));
   }
 
   ngOnDestroy() {

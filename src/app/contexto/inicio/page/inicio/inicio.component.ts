@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, inject, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TokenService } from '../../../autenticacao/services/token.service';
@@ -8,6 +9,7 @@ import { TokenService } from '../../../autenticacao/services/token.service';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class InicioComponent {
+  readonly i18n = useLanguage('common');
   router = inject(Router);
   token = inject(TokenService);
   user = this.token.buscarTokenModel();

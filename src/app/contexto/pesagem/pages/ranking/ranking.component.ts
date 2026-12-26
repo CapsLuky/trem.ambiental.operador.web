@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { TableFilter } from '../../../../common/table-filter';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { IRanking } from './../../models/IRanking';
@@ -14,6 +15,7 @@ import { takeUntil, finalize } from 'rxjs/operators';
     standalone: false
 })
 export class RankingComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('participants');
 
   public tabelaLoad = false;
   readonly table = new TableFilter<IRanking>();
@@ -51,7 +53,7 @@ export class RankingComponent implements OnInit, OnDestroy {
       } else {
         this.rankingList = [];
           this.table.data = this.rankingList;
-        this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
+        this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, {nzDuration: 0});
       }
     });
   }

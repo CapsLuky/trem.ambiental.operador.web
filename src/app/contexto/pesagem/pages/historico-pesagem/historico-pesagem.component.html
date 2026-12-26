@@ -1,41 +1,41 @@
-<h1>Histórico de pesagens</h1><section>
+<h1>{{ i18n.t('Histórico de pesagens') }}</h1><section>
   <article>
 
   </article>
   <article>
 
-    <button nz-button (click)="onExportarParaExcel()">Exportar XLSX</button>
+    <button nz-button (click)="onExportarParaExcel()">{{ i18n.t('Exportar XLSX') }}</button>
     <nz-table #dt [nzData]="table.rows" [nzLoading]="tabelaLoad" [nzPageSize]="20" [nzShowTotal]="total"
       [nzShowSizeChanger]="false" [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'1100px'}">
       <thead>
         <tr>
-          <th>Id</th>
+          <th>{{ i18n.t('Id') }}</th>
           <th>
-            Operador
-            <input nz-input type="search" aria-label="Filtrar operador" (input)="table.change('operador', $any($event.target).value)" >
+            {{ i18n.t('Operador') }}
+            <input nz-input type="search" [attr.aria-label]="i18n.t('Filtrar operador')" (input)="table.change('operador', $any($event.target).value)" >
           </th>
           <th>
-            Cliente
-            <input nz-input type="search" aria-label="Filtrar cliente" (input)="table.change('cliente', $any($event.target).value)" >
+            {{ i18n.t('Cliente') }}
+            <input nz-input type="search" [attr.aria-label]="i18n.t('Filtrar cliente')" (input)="table.change('cliente', $any($event.target).value)" >
           </th>
           <th>
-            Reciclável
-            <input nz-input type="search" aria-label="Filtrar reciclavel" (input)="table.change('reciclavel', $any($event.target).value)" >
+            {{ i18n.t('Reciclável') }}
+            <input nz-input type="search" [attr.aria-label]="i18n.t('Filtrar reciclavel')" (input)="table.change('reciclavel', $any($event.target).value)" >
           </th>
-          <th>Peso</th>
+          <th>{{ i18n.t('Peso') }}</th>
           <th>
-            Pontos
-          </th>
-          <th>
-            Data lançamento
-            <input nz-input type="date" aria-label="Filtrar dataLancamento" (change)="table.date('dataLancamento', $any($event.target).value)">
+            {{ i18n.t('Pontos') }}
           </th>
           <th>
-            Cancelado
-            <select aria-label="Filtrar cancelado" (change)="table.change('cancelado', $any($event.target).value)" ><option value="">Todos</option><option value="true">Sim</option><option value="false">Não</option></select>
+            {{ i18n.t('Data lançamento') }}
+            <input nz-input type="date" [attr.aria-label]="i18n.t('Filtrar dataLancamento')" (change)="table.date('dataLancamento', $any($event.target).value)">
+          </th>
+          <th>
+            {{ i18n.t('Cancelado') }}
+            <select [attr.aria-label]="i18n.t('Filtrar cancelado')" (change)="table.change('cancelado', $any($event.target).value)" ><option value="">{{ i18n.t('Todos') }}</option><option value="true">{{ i18n.t('Sim') }}</option><option value="false">{{ i18n.t('Não') }}</option></select>
           </th>
           @if (adminLogado) {
-            <th>Ação</th>
+            <th>{{ i18n.t('Ação') }}</th>
           }
         </tr>
       </thead>
@@ -46,17 +46,17 @@
             <td>{{ data.operador }}</td>
             <td>{{ data.cliente }}</td>
             <td>{{ data.reciclavel }}</td>
-            <td>{{ data.peso }}</td>
-            <td>{{ data.ponto }}</td>
-            <td>{{ data.dataLancamento}}</td>
-            <td><span class="chip" [class.warn]="data.cancelado">{{data.cancelado?'Sim':'Não'}}</span></td>
+            <td>{{ i18n.number(data.peso) }}</td>
+            <td>{{ i18n.number(data.ponto) }}</td>
+            <td>{{ i18n.date(data.dataLancamento, 'dd/MM/yyyy HH:mm') }}</td>
+            <td><span class="chip" [class.warn]="data.cancelado">{{data.cancelado?i18n.t('Sim'):i18n.t('Não')}}</span></td>
             @if (adminLogado) {
-              <td><button class="plain error" [disabled]="data.cancelado" (click)="onBtnCancelarLancamento(data.id)">Cancelar</button></td>
+              <td><button class="plain error" [disabled]="data.cancelado" (click)="onBtnCancelarLancamento(data.id)">{{ i18n.t('Cancelar') }}</button></td>
             }
           </tr>
         }
       </tbody>
     </nz-table>
-    <ng-template #total let-count>{{ count }} registros</ng-template>
+    <ng-template #total let-count>{{ i18n.records(count) }}</ng-template>
   </article>
 </section>

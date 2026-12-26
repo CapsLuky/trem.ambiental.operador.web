@@ -1,17 +1,18 @@
+<ta-language class="auth" />
 <main class="login">
   <aside>
     <img width="232" src="assets/clara.svg" alt="Trem Ambiental" />
-    <h1>Recicle hoje.<br /><em>Meça o impacto.</em></h1>
-    <p>Registre coletas, acompanhe metas e entregue recompensas em um só lugar.</p>
+    <h1>{{ i18n.t('Recicle hoje.') }}<br /><em>{{ i18n.t('Meça o impacto.') }}</em></h1>
+    <p>{{ i18n.t('Registre coletas, acompanhe metas e entregue recompensas em um só lugar.') }}</p>
   </aside>
   <section>
-    <small>Portal de gestão</small>
-    <h2>Boas-vindas</h2>
-    <p>Entre com sua conta para continuar.</p>
+    <small>{{ i18n.t('Portal de gestão') }}</small>
+    <h2>{{ i18n.t('Boas-vindas') }}</h2>
+    <p>{{ i18n.t('Entre com sua conta para continuar.') }}</p>
     <form #loginForm="ngForm" [nzLayout]="'vertical'" nz-form (keyup.enter)="onKeyupLogarComEnter()">
       <nz-form-item>
-        <nz-form-label>Informe seu e-mail</nz-form-label>
-        <nz-form-control nzErrorTip="Entre com seu e-mail" nzHasFeedback>
+        <nz-form-label>{{ i18n.t('Informe seu e-mail') }}</nz-form-label>
+        <nz-form-control nzErrorTip="{{ i18n.t('Entre com seu e-mail') }}" nzHasFeedback>
           <nz-input-wrapper>
             <i nzInputPrefix nz-icon nzType="mail"></i>
             <input
@@ -19,11 +20,11 @@
               id="login-inputTextNome"
               required
               name="email"
-              aria-label="E-mail"
+              [attr.aria-label]="i18n.t('E-mail')"
               autocomplete="username"
               #login="ngModel"
               email
-              placeholder="exemplo@email.com"
+              placeholder="{{ i18n.t('exemplo@email.com') }}"
               [(ngModel)]="usuario.email"
             />
           </nz-input-wrapper>
@@ -31,27 +32,27 @@
       </nz-form-item>
 
       <nz-form-item>
-        <nz-form-label>Senha</nz-form-label>
-        <nz-form-control nzErrorTip="Digite sua senha" nzHasFeedback>
+        <nz-form-label>{{ i18n.t('Senha') }}</nz-form-label>
+        <nz-form-control nzErrorTip="{{ i18n.t('Digite sua senha') }}" nzHasFeedback>
           <nz-input-wrapper>
             <i nzInputPrefix nz-icon nzType="lock"></i>
             <input
               nz-input
               id="login-inputTextSenha"
               name="senha"
-              aria-label="Senha"
+              [attr.aria-label]="i18n.t('Senha')"
               autocomplete="current-password"
               #senha="ngModel"
               [type]="passwordVisible ? 'text' : 'password'"
               [(ngModel)]="usuario.senha"
-              placeholder="Digite sua senha"
+              placeholder="{{ i18n.t('Digite sua senha') }}"
               required
               pattern="[\s\S]{2,}"
             />
             <button
               type="button"
               class="plain"
-              aria-label="Exibir ou ocultar senha"
+              [attr.aria-label]="i18n.t('Exibir ou ocultar senha')"
               nzInputSuffix
               nz-icon
               [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
@@ -74,13 +75,13 @@
             [disabled]="loginFormInvalido && loginForm.invalid"
             (click)="onClickLogar()"
           >
-            Entrar
+            {{ i18n.t('Entrar') }}
           </button>
 
-          <span>{{ mensagemError }}</span>
+          <span>{{ i18n.t(mensagemError) }}</span>
 
           <button type="button" class="plain" (click)="onClickIrParaEsqueceuSenha()">
-            Esqueceu a senha?
+            {{ i18n.t('Esqueceu a senha?') }}
           </button>
           <!-- <label nz-checkbox >
           <span>Lembrar</span>

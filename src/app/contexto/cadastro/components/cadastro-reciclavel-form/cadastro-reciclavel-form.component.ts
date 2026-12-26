@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { ReciclavelModel } from './../../models/reciclavel/Reciclavel.model';
 import { ReciclavelService } from './../../services/reciclavel.service';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
@@ -15,6 +16,7 @@ import { NzNotificationService } from 'ng-zorro-antd/notification';
     standalone: false
 })
 export class CadastroReciclavelFormComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('collections');
 
   @Input() visivel = false;
   @Output() visivelEvent = new EventEmitter<boolean>();
@@ -41,8 +43,8 @@ export class CadastroReciclavelFormComponent implements OnInit, OnDestroy {
       this.formInvalido = true;
       this.cadastroForm.controls.nome.markAsDirty();
       this.cadastroForm.controls.nome.updateValueAndValidity();
-      this.cadastroForm.controls.valor.markAsDirty();
-      this.cadastroForm.controls.valor.updateValueAndValidity();
+      this.cadastroForm.controls.ponto.markAsDirty();
+      this.cadastroForm.controls.ponto.updateValueAndValidity();
       return;
     }
 
@@ -60,12 +62,12 @@ export class CadastroReciclavelFormComponent implements OnInit, OnDestroy {
       if (result.success) {
         this.visivelEvent.emit(false);
         this.atualizarTabelaEvent.emit(true);
-        //this._notificao.success('Sucesso', `${this.reciclavel.nome} cadastrado`);
+        //this._notificao.success(this.i18n.t('Sucesso'), `${this.reciclavel.nome} cadastrado`);
         if (result.messages.length > 0)
             this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
       }
       else {
-        this._notificao.error('ERRO', result.errors[0].mensagem, {nzDuration: 0} );
+        this._notificao.error(this.i18n.t('ERRO'), result.errors[0].mensagem, {nzDuration: 0} );
       }
     });
   }

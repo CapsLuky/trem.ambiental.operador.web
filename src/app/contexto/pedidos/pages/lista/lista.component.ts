@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { TableFilter } from '../../../../common/table-filter';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
@@ -18,6 +19,7 @@ import { ListaService } from '../../services/lista.service';
   standalone: false,
 })
 export class ListaComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('orders', () => this.buscarTodosOsPedidos());
   private _destroySubscribes$ = new Subject<void>();
 
   from = '';
@@ -26,7 +28,7 @@ export class ListaComponent implements OnInit, OnDestroy {
   urgent = new Set<number>();
   range() {
     this.table.data = this.pedidoLista.filter((p) => {
-      const day = moment(p.dataPedido, 'DD/MM/YYYY HH:mm').format('YYYY-MM-DD');
+      const day = moment(p.dataPedido).format('YYYY-MM-DD');
       return (!this.from || day >= this.from) && (!this.to || day <= this.to);
     });
   }
@@ -68,12 +70,8 @@ export class ListaComponent implements OnInit, OnDestroy {
             }, {}),
           );
           this.pedidoLista.forEach((e) => {
-            if (e.status === 'Em aberto' && moment(e.validade).isBefore(moment().add(3, 'days')))
+            if (e.pedidoStatus === 1 && moment(e.validade).isBefore(moment(this.i18n.saoPauloNow()).add(3, 'days')))
               this.urgent.add(e.id);
-            e.validade = moment(e.validade).format('DD/MM/YYYY');
-            e.dataPedido = e.dataPedido !== null ? moment(e.dataPedido).format('DD/MM/YYYY HH:mm') : '';
-            e.dataFechamento =
-              e.dataFechamento !== null ? moment(e.dataFechamento).format('DD/MM/YYYY HH:mm') : '';
           });
           this.range();
           if (resp.messages.length > 0)
@@ -81,7 +79,7 @@ export class ListaComponent implements OnInit, OnDestroy {
         } else {
           this.pedidoLista = [];
           this.range();
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -108,7 +106,7 @@ export class ListaComponent implements OnInit, OnDestroy {
               { nzDuration: 6000 },
             );
         } else {
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -125,8 +123,14 @@ export class ListaComponent implements OnInit, OnDestroy {
       'dataPedido',
       'dataFechamento',
     ] as const;
-    const rows = this.table.rows.map((item) => fields.map((field) => item[field]));
-    await writeXlsxFile([[...fields], ...rows]).toFile('HistoricoPedidos.xlsx');
+    const headers = ['Id', 'Nome', 'Email', 'Status', 'Valor total', 'Data de cadastro', 'Validade', 'Data pedido', 'Data fechamento'].map(h => this.i18n.t(h));
+    const rows = this.table.rows.map(item => fields.map(field => {
+      const value = item[field];
+      if (field.startsWith('data') || String(field) === 'validade') return value ? this.i18n.date(String(value), 'dd/MM/yyyy HH:mm') : '';
+      if (typeof value === 'boolean') return this.i18n.t(value ? 'Sim' : 'Não');
+      return value;
+    }));
+    await writeXlsxFile([headers, ...rows]).toFile(this.i18n.t('HistoricoPedidos.xlsx'));
   }
 
   ngOnDestroy() {

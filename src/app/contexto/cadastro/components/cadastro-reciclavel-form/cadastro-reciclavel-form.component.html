@@ -1,28 +1,32 @@
 <nz-drawer
   [nzBodyStyle]="{ overflow: 'auto' }"
   [nzMaskClosable]="false"
-  [nzWidth]="400"
+  nzWidth="min(400px, 100vw)"
   [nzVisible]="visivel"
-  nzTitle="Adicionar item reciclável"
+  nzTitle="{{ i18n.t('Adicionar item reciclável') }}"
   [nzFooter]="footerTpl"
   (nzOnClose)="onFechar()"
 >
 
 <form nz-form #cadastroForm="ngForm" [nzLayout]="'vertical'" *nzDrawerContent (keyup.enter)="onKeyupEnter()">
   <nz-form-item>
-    <nz-form-label>Nome do reciclável</nz-form-label>
-    <nz-form-control nzHasFeedback nzErrorTip="O nome é obrigatório">
+    <nz-form-label>{{ i18n.t('Nome do reciclável') }}</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="{{ i18n.t('O nome é obrigatório') }}">
       <input nz-input
-             placeholder="Nome do reciclável"
+             placeholder="{{ i18n.t('Nome do reciclável') }}"
              #nome="ngModel"
              name="nome"
              [(ngModel)]="reciclavel.nome"
              required />
     </nz-form-control>
   </nz-form-item>
+    <nz-form-item>
+      <nz-form-label>{{ i18n.t('Nome em inglês (opcional)') }}</nz-form-label>
+      <nz-form-control><input nz-input maxlength="120" name="nomeEn" [attr.aria-label]="i18n.t('Nome em inglês (opcional)')" [(ngModel)]="reciclavel.nomeEn" /></nz-form-control>
+    </nz-form-item>
   <nz-form-item>
-    <nz-form-label>Pontos por kilo</nz-form-label>
-    <nz-form-control nzHasFeedback nzErrorTip="Preenchimento obrigatório">
+    <nz-form-label>{{ i18n.t('Pontos por kilo') }}</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="{{ i18n.t('Preenchimento obrigatório') }}">
               <input type="number"
               name="ponto"
               min="1"
@@ -35,8 +39,8 @@
     </nz-form-control>
   </nz-form-item>
   <nz-form-item>
-    <nz-form-label>Eficiência energética</nz-form-label>
-    <nz-form-control nzHasFeedback nzErrorTip="Preenchimento obrigatório">
+    <nz-form-label>{{ i18n.t('Eficiência energética') }}</nz-form-label>
+    <nz-form-control nzHasFeedback nzErrorTip="{{ i18n.t('Preenchimento obrigatório') }}">
               <input type="number"
               name="eficienciaEnergetica"
               min="1"
@@ -55,12 +59,12 @@
   <div style="float: right">
     <button nz-button
       style="margin-right: 8px;"
-      (click)="onFechar()">CANCELAR</button>
+      (click)="onFechar()">{{ i18n.t('CANCELAR') }}</button>
     <button nz-button
       nzType="primary"
       [nzLoading]="processando"
       [disabled]="formInvalido && cadastroForm.invalid"
-      (click)="onBtnSalvar()">SALVAR</button>
+      (click)="onBtnSalvar()">{{ i18n.t('SALVAR') }}</button>
   </div>
 </ng-template>
 </nz-drawer>

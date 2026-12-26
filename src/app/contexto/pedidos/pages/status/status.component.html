@@ -1,9 +1,9 @@
-<h1>Detalhes e entrega</h1>
+<h1>{{ i18n.t('Detalhes e entrega') }}</h1>
 <section>
   <article>
-    <span class="font-medio">Digite o código do pedido</span>
+    <span class="font-medio">{{ i18n.t('Digite o código do pedido') }}</span>
     <nz-input-number
-      nzPlaceHolder="Código"
+      nzPlaceHolder="{{ i18n.t('Código') }}"
       [nzMin]="0"
       [nzStep]="1"
       [(ngModel)]="idPedido"
@@ -16,7 +16,7 @@
       [nzLoading]="onBtnPesquisarPedidoLoad"
       (click)="onBtnPesquisarPedido()"
     >
-      Pesquisar
+      {{ i18n.t('Pesquisar') }}
     </button>
   </article>
 
@@ -30,7 +30,7 @@
             </h4>
           </div>
           <div class="font-medio espaco">
-            <label for="situation">Pedido &nbsp;</label>
+            <label for="situation">{{ i18n.t('Pedido') }}</label>
             @if (pedido.pedidoStatus !== 1) {
               <label>
                 <strong>{{ statusSelecionado?.nome }}</strong>
@@ -39,7 +39,7 @@
               <nz-select
                 nzId="situation"
                 nzShowSearch
-                nzPlaceHolder="Selecione um item"
+                nzPlaceHolder="{{ i18n.t('Selecione um item') }}"
                 [(ngModel)]="statusSelecionado"
                 [nzLoading]="onStatusLoad"
                 (ngModelChange)="onStatusSelecionado()"
@@ -53,31 +53,31 @@
             }
           </div>
           <div class="font-medio espaco">
-            <label>Data do pedido: &nbsp;</label>
-            <label>{{ pedido.dataPedido | date: 'dd/MM/yyyy' }}</label>
+            <label>{{ i18n.t('Data do pedido:') }}</label>
+            <label>{{ i18n.date(pedido.dataPedido, 'dd/MM/yyyy') }}</label>
           </div>
           <div class="font-medio espaco">
-            <label>Validade do pedido: &nbsp;</label>
-            <label>{{ pedido.validade | date: 'dd/MM/yyyy' }}</label>
+            <label>{{ i18n.t('Validade do pedido:') }}</label>
+            <label>{{ i18n.date(pedido.validade, 'dd/MM/yyyy') }}</label>
           </div>
           <div class="font-medio espaco">
-            <label for="">Última atualização: &nbsp;</label>
-            <label>{{ pedido.dataUltimaAtualizacao | date: 'dd/MM/yyyy' }}</label>
+            <label for="">{{ i18n.t('Última atualização:') }}</label>
+            <label>{{ i18n.date(pedido.dataUltimaAtualizacao, 'dd/MM/yyyy') }}</label>
           </div>
         </div>
         <div>
           <div class="lista">
-            <nz-list nzSize="large" nzBordered nzHeader="Itens do pedido">
+            <nz-list nzSize="large" nzBordered [nzHeader]="i18n.t('Itens do pedido')" >
               @for (item of pedido.items; track item) {
                 <nz-list-item class="font-medio">
                   {{ item.quantidade }} {{ item.produtoNome }},
-                  {{ item.valorTotal }}
+                  {{ i18n.number(item.valorTotal) }}
                 </nz-list-item>
               }
             </nz-list>
           </div>
           <div class="font-medio">
-            <label>Total: {{ pedido.valorTotal }}</label>
+            <label>{{ i18n.t('Total:') }} {{ i18n.number(pedido.valorTotal) }}</label>
           </div>
         </div>
       </article>
@@ -90,7 +90,7 @@
           [nzLoading]="onBtnFinalizarPedidoLoad"
           (click)="onFinalizarPedido()"
         >
-          Finalizar Pedido
+          {{ i18n.t('Finalizar Pedido') }}
         </button>
       </article>
     </nz-spin>

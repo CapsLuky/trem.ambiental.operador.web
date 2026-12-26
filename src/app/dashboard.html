@@ -1,81 +1,80 @@
 @if (error) {
-  <p role="alert">{{ error }} <button class="outline" (click)="load()">Tentar novamente</button></p>
+  <p role="alert">{{ error }} <button class="outline" (click)="load()">{{ i18n.t('Tentar novamente') }}</button></p>
 }
 @if (busy) {
-  <p role="status">Buscando dados…</p>
+  <p role="status">{{ i18n.t('Buscando dados…') }}</p>
 }
 @if (person; as p) {
-  <a routerLink="/cadastro/consumidor">← Consumidores</a>
+  <a routerLink="/cadastro/consumidor">{{ i18n.t('← Consumidores') }}</a>
   <h1>{{ p.perfil.nome }}</h1>
-  <p>{{ p.perfil.email }} · {{ active ? 'Ativo' : 'Inativo' }} nos últimos 30 dias</p>
+  <p>{{ p.perfil.email }} · {{ active ? i18n.t('Ativo') : i18n.t('Inativo') }} {{ i18n.t('nos últimos 30 dias') }}</p>
   <div class="tiles">
     <div class="tile">
-      Saldo<strong class="metric">{{ p.objetivo.saldo }} pts</strong>
+      {{ i18n.t('Saldo') }}<strong class="metric">{{ i18n.number(p.objetivo.saldo) }} pts</strong>
     </div>
     <div class="tile">
-      Total reciclado<strong class="metric">{{ p.total.kg }} kg</strong>
+      {{ i18n.t('Total reciclado') }}<strong class="metric">{{ i18n.number(p.total.kg) }} kg</strong>
     </div>
     <div class="tile">
-      Última participação<strong class="metric">{{
-        (p.atividades[0]?.data | date: 'dd/MM/yy') || '—'
+      {{ i18n.t('Última participação') }}<strong class="metric">{{
+        (i18n.date(p.atividades[0]?.data, 'dd/MM/yy')) || '—'
       }}</strong>
     </div>
     <div class="tile">
-      Meta<strong class="metric">{{ p.objetivo.meta ? p.objetivo.meta.progresso + '%' : '—' }}</strong
-      >{{ p.objetivo.meta?.nome || 'Sem meta' }}
+      {{ i18n.t('Meta') }}<strong class="metric">{{ p.objetivo.meta ? i18n.number(p.objetivo.meta.progresso) + '%' : '—' }}</strong
+      >{{ p.objetivo.meta?.nome || i18n.t('Sem meta') }}
     </div>
   </div>
   <div class="grid">
     <div class="panel">
-      <h2>Pesagens válidas</h2>
+      <h2>{{ i18n.t('Pesagens válidas') }}</h2>
       @for (a of p.atividades; track $index) {
         <div class="line">
-          {{ a.data | date: 'dd/MM/yy' }} · {{ a.nome }}<b>{{ a.kg }} kg · {{ a.pontos }} pts</b>
+          {{ i18n.date(a.data, 'dd/MM/yy') }} · {{ a.nome }}<b>{{ i18n.number(a.kg) }} kg · {{ i18n.number(a.pontos) }} pts</b>
         </div>
       } @empty {
-        Sem pesagens.
+        {{ i18n.t('Sem pesagens.') }}
       }
     </div>
     <div class="panel">
-      <h2>Pedidos</h2>
+      <h2>{{ i18n.t('Pedidos') }}</h2>
       @for (o of p.pedidos; track o.codigo) {
         <div class="line">
           #{{ o.codigo }} · {{ o.itens }} <b>{{ o.situacao }}</b>
         </div>
       } @empty {
-        Sem pedidos.
+        {{ i18n.t('Sem pedidos.') }}
       }
     </div>
   </div>
 } @else {
   <div class="heading">
     <div>
-      <h1>{{ report ? 'Engajamento e recompensas' : admin ? 'Visão geral' : 'Painel de operação' }}</h1>
+      <h1>{{ report ? i18n.t('Engajamento e recompensas') : admin ? i18n.t('Visão geral') : i18n.t('Painel de operação') }}</h1>
       <span class="muted"
-        >{{ start | date: 'dd/MM/yyyy' }} – {{ end | date: 'dd/MM/yyyy' }} · Comparação com o período
-        anterior</span
+        >{{ i18n.date(start, 'dd/MM/yyyy') }} – {{ i18n.date(end, 'dd/MM/yyyy') }} {{ i18n.t('· Comparação com o período anterior') }}</span
       >
     </div>
     <div class="row">
       <select
         class="field"
-        aria-label="Período"
+        [attr.aria-label]="i18n.t('Período')"
         [(ngModel)]="period"
         [disabled]="busy"
-        (change)="period !== 'Personalizado' && load()"
+        (change)="period !== 'custom' && load()"
       >
-        @for (p of periods; track p) {
-          <option>{{ p }}</option>
+        @for (p of periods; track p.id) {
+          <option [value]="p.id">{{ i18n.t(p.label) }}</option>
         }
       </select>
-      @if (period === 'Personalizado') {
-        <input class="field" type="date" aria-label="Início" [(ngModel)]="start" /><input
+      @if (period === 'custom') {
+        <input class="field" type="date" [attr.aria-label]="i18n.t('Início')" [(ngModel)]="start" /><input
           class="field"
           type="date"
-          aria-label="Fim"
+          [attr.aria-label]="i18n.t('Fim')"
           [(ngModel)]="end"
         />
-        <button class="action" (click)="load()">Aplicar</button>
+        <button class="action" (click)="load()">{{ i18n.t('Aplicar') }}</button>
       }
     </div>
   </div>
@@ -85,7 +84,7 @@
         @for (m of metrics; track m[0]) {
           <div class="tile">
             <div class="line" style="padding: 0; border: none">
-              {{ m[1] }} <i [attr.data-icon]="m[2]"></i>
+              {{ i18n.t(m[1]) }} <i [attr.data-icon]="m[2]"></i>
             </div>
             <strong class="metric">{{ fmt.format(s.atual[m[0]]) }}{{ m[0] === 'kg' ? ' kg' : '' }}</strong>
             <span class="chip" [class.warn]="s.atual[m[0]] < s.anterior[m[0]]">{{ delta(m[0]) }}</span>
@@ -94,48 +93,48 @@
         }
       </div>
       @if (!s.atual.ativos) {
-        <p>Nenhuma coleta neste período.</p>
+        <p>{{ i18n.t('Nenhuma coleta neste período.') }}</p>
       }
       <div class="split">
         <div class="panel">
-          <h2>Evolução das coletas</h2>
-          <ta-chart [data]="weight" title="coletas" />
+          <h2>{{ i18n.t('Evolução das coletas') }}</h2>
+          <ta-chart [data]="weight" title="{{ i18n.t('coletas') }}" />
         </div>
         <div class="panel">
-          <h2>Materiais coletados</h2>
-          <ta-chart [data]="materials" kind="pie" title="materiais" />
+          <h2>{{ i18n.t('Materiais coletados') }}</h2>
+          <ta-chart [data]="materials" kind="pie" title="{{ i18n.t('materiais') }}" />
         </div>
       </div>
       <div class="split">
         <div class="panel">
-          <h2>Últimas pesagens</h2>
+          <h2>{{ i18n.t('Últimas pesagens') }}</h2>
           @for (a of s.ultimas; track $index) {
             <div class="line">
-              <span class="muted">{{ a.data | date: 'dd/MM HH:mm' }}</span><b class="grow">{{ a.nome }}</b
+              <span class="muted">{{ i18n.date(a.data, 'dd/MM HH:mm') }}</span><b class="grow">{{ a.nome }}</b
               >{{ a.material }}
-              <b>{{ a.kg }} kg</b>
+              <b>{{ i18n.number(a.kg) }} kg</b>
             </div>
           } @empty {
-            Sem pesagens.
+            {{ i18n.t('Sem pesagens.') }}
           }
         </div>
         <div class="panel">
-          <h2>Operação agora</h2>
-          <a routerLink="/pedido/lista">{{ s.pendentes }} pedidos em aberto →</a>
-          <p>Vencidos ou com até 3 dias para retirada</p>
+          <h2>{{ i18n.t('Operação agora') }}</h2>
+          <a routerLink="/pedido/lista">{{ s.pendentes }} {{ i18n.t('pedidos em aberto →') }}</a>
+          <p>{{ i18n.t('Vencidos ou com até 3 dias para retirada') }}</p>
           @for (v of s.vencimentos; track v.codigo) {
             <a class="line" [routerLink]="['/pedido/status', v.codigo]"
               >#{{ v.codigo }} · {{ v.nome }}
-              <span class="chip warn">{{ v.validade | date: 'dd/MM' }}</span></a
+              <span class="chip warn">{{ i18n.date(v.validade, 'dd/MM') }}</span></a
             >
           } @empty {
-            Nenhum alerta.
+            {{ i18n.t('Nenhum alerta.') }}
           }
           @if (admin) {
-            <h3 style="margin-top: 16px">Estoque crítico · {{ s.estoque.length }}</h3>
+            <h3 style="margin-top: 16px">{{ i18n.t('Estoque crítico ·') }} {{ s.estoque.length }}</h3>
             @for (e of s.estoque; track $index) {
               <a routerLink="/cadastro/produto" class="line"
-                >{{ e.nome }}<b>{{ e.qtd }} un.</b></a
+                >{{ e.nome }}<b>{{ e.qtd }} {{ i18n.t('un.') }}</b></a
               >
             }
           }
@@ -143,43 +142,42 @@
       </div>
     }
     @if (engagement; as e) {
-      <h2>Metas dos participantes</h2>
+      <h2>{{ i18n.t('Metas dos participantes') }}</h2>
       <p>
-        Conversão das metas atingidas no período em pedidos até a data final. A entrega é contabilizada
-        separadamente.
+        {{ i18n.t('Conversão das metas atingidas no período em pedidos até a data final. A entrega é contabilizada separadamente.') }}
       </p>
       <div class="tiles">
         <div class="tile">
-          Ativas ao final<strong class="metric">{{ e.abertas }}</strong>
+          {{ i18n.t('Ativas ao final') }}<strong class="metric">{{ e.abertas }}</strong>
         </div>
         <div class="tile">
-          Atingidas<strong class="metric">{{ e.atingidas }}</strong>
+          {{ i18n.t('Atingidas') }}<strong class="metric">{{ e.atingidas }}</strong>
         </div>
         <div class="tile">
-          Conversão em pedido<strong class="metric">{{
+          {{ i18n.t('Conversão em pedido') }}<strong class="metric">{{
             e.atingidas ? fmt.format((100 * e.convertidas) / e.atingidas) + '%' : '—'
           }}</strong
-          >{{ e.convertidas }} pedidos
+          >{{ e.convertidas }} {{ i18n.t('pedidos') }}
         </div>
         <div class="tile">
-          Retenção mensal<strong class="metric">{{ e.retencao === null ? '—' : e.retencao + '%' }}</strong
-          >Mês final vs. mês anterior
+          {{ i18n.t('Retenção mensal') }}<strong class="metric">{{ e.retencao === null ? '—' : i18n.number(e.retencao) + '%' }}</strong
+          >{{ i18n.t('Mês final vs. mês anterior') }}
         </div>
       </div>
       <div class="grid">
         <div class="panel">
-          <h2>Participantes por dia</h2>
-          <p>{{ e.frequencia ?? '—' }} pesagens por participante no período</p>
-          <ta-chart [data]="people" unit="pessoas" kind="bar" title="participantes" />
+          <h2>{{ i18n.t('Participantes por dia') }}</h2>
+          <p>{{ i18n.number(e.frequencia) }} {{ i18n.t('pesagens por participante no período') }}</p>
+          <ta-chart [data]="people" unit="{{ i18n.t('pessoas') }}" kind="bar" title="{{ i18n.t('participantes') }}" />
         </div>
         <div class="panel">
-          <h2>Volume por material</h2>
+          <h2>{{ i18n.t('Volume por material') }}</h2>
           @for (m of materials.labels; track m) {
             <div class="line">
               {{ m }} <b>{{ fmt.format(materials.values[$index]) }} kg</b>
             </div>
           } @empty {
-            Sem coletas.
+            {{ i18n.t('Sem coletas.') }}
           }
         </div>
       </div>
@@ -187,13 +185,13 @@
         <div class="grid">
           @for (list of [r.desejadas, r.entregues]; track $index) {
             <div class="panel">
-              <h2>{{ $first ? 'Mais escolhidas como meta' : 'Mais entregues' }}</h2>
+              <h2>{{ $first ? i18n.t('Mais escolhidas como meta') : i18n.t('Mais entregues') }}</h2>
               @for (item of list; track $index) {
                 <div class="line">
                   {{ item.nome }}<b>{{ item.qtd }}</b>
                 </div>
               } @empty {
-                Sem registros.
+                {{ i18n.t('Sem registros.') }}
               }
             </div>
           }

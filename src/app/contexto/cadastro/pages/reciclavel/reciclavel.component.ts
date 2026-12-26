@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
@@ -16,6 +17,7 @@ import { validarNumero } from 'src/app/common/helper/util';
     standalone: false
 })
 export class ReciclavelComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('collections');
   public editCache: { [key: string]: { edit: boolean; data: IReciclavel } } = {};
   public reciclavelLista: IReciclavel[] = [];
   public listOfDisplayData: IReciclavel[] = [];
@@ -53,7 +55,7 @@ export class ReciclavelComponent implements OnInit, OnDestroy {
         }
         else {
           this.reciclavelLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, {nzDuration: 0});
         }
       }
     );
@@ -74,12 +76,12 @@ export class ReciclavelComponent implements OnInit, OnDestroy {
   onSalvarEdicao(id: number): void {
 
     if(!validarNumero(this.editCache[id].data.eficienciaEnergetica)){
-      this._notificao.warning('Atenção', `Digite um valor válido`);
+      this._notificao.warning(this.i18n.t('Atenção'), `Digite um valor válido`);
       return;
     }
 
     if(!validarNumero(this.editCache[id].data.ponto)){
-      this._notificao.warning('Atenção', `Digite um valor válido`);
+      this._notificao.warning(this.i18n.t('Atenção'), `Digite um valor válido`);
       return;
     }
 
@@ -100,7 +102,7 @@ export class ReciclavelComponent implements OnInit, OnDestroy {
         if (result.messages.length > 0)
             this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
       } else {
-        this._notificao.error('ERRO', `${result.errors[0].mensagem} ${this.editCache[id].data.nome}`, {nzDuration: 0});
+        this._notificao.error(this.i18n.t('ERRO'), `${result.errors[0].mensagem} ${this.editCache[id].data.nome}`, {nzDuration: 0});
       }
     });
   }
@@ -125,7 +127,7 @@ export class ReciclavelComponent implements OnInit, OnDestroy {
 
   onPesquisarPorNome(): void {
     this.visible = false;
-    this.reciclavelLista = this.listOfDisplayData.filter((item: IReciclavel) => item.nome.indexOf(this.searchValue) !== -1);
+    this.reciclavelLista = this.listOfDisplayData.filter((item: IReciclavel) => this.i18n.display(item.nome, item.nomeEn).indexOf(this.searchValue) !== -1);
   }
 
   ngOnDestroy() {

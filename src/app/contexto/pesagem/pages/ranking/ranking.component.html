@@ -1,4 +1,4 @@
-<h1>Ranking de participantes</h1>
+<h1>{{ i18n.t('Ranking de participantes') }}</h1>
 <section>
   <article></article>
   <article>
@@ -15,34 +15,34 @@
       <thead>
         <tr>
           <th>
-            Id
+            {{ i18n.t('Id') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar idUsuario"
+              [attr.aria-label]="i18n.t('Filtrar idUsuario')"
               (input)="table.change('idUsuario', $any($event.target).value)"
             />
           </th>
           <th>
-            Cliente
+            {{ i18n.t('Cliente') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar nomeUsuario"
+              [attr.aria-label]="i18n.t('Filtrar nomeUsuario')"
               (input)="table.change('nomeUsuario', $any($event.target).value)"
             />
           </th>
           <th>
-            Email
+            {{ i18n.t('Email') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar email"
+              [attr.aria-label]="i18n.t('Filtrar email')"
               (input)="table.change('email', $any($event.target).value)"
             />
           </th>
-          <th [nzSortFn]="sort_pontos" type="number">Pontos</th>
-          <th [nzSortFn]="sort_dataAtualizacao">Data</th>
+          <th [nzSortFn]="sort_pontos" type="number">{{ i18n.t('Pontos') }}</th>
+          <th [nzSortFn]="sort_dataAtualizacao">{{ i18n.t('Data') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -51,12 +51,12 @@
             <td>{{ data.idUsuario }}</td>
             <td>{{ data.nomeUsuario }}</td>
             <td>{{ data.email }}</td>
-            <td>{{ data.pontos }}</td>
-            <td>{{ data.dataAtualizacao | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ i18n.number(data.pontos) }}</td>
+            <td>{{ i18n.date(data.dataAtualizacao, 'dd/MM/yyyy') }}</td>
           </tr>
         }
       </tbody>
     </nz-table>
-    <ng-template #total let-count>{{ count }} registros</ng-template>
+    <ng-template #total let-count>{{ i18n.records(count) }}</ng-template>
   </article>
 </section>

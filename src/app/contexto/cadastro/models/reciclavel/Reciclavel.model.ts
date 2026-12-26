@@ -1,4 +1,5 @@
 export class ReciclavelModel {
+  nomeEn?: string;
   public nome: string;
   public ponto: number;
   public eficienciaEnergetica: number;

@@ -1,32 +1,32 @@
-<h1>Nova pesagem</h1>
-<p>Confira os dados antes de creditar os pontos.</p>
+<h1>{{ i18n.t('Nova pesagem') }}</h1>
+<p>{{ i18n.t('Confira os dados antes de creditar os pontos.') }}</p>
 @if (success) {
   <div class="panel" role="status">
-    <small>Pesagem registrada</small>
-    <h2>{{ usuarioSelecionado.nome }} recebeu {{ credited }} pontos</h2>
+    <small>{{ i18n.t('Pesagem registrada') }}</small>
+    <h2>{{ usuarioSelecionado.nome }} {{ i18n.t('recebeu') }} {{ i18n.points(credited) }}</h2>
     @if (profile; as p) {
-      <p>Saldo de {{ p.objetivo.saldo }} pontos · {{ p.total.kg }} kg reciclados</p>
+      <p>{{ i18n.t('Saldo de') }} {{ i18n.number(p.objetivo.saldo) }} {{ i18n.t('pontos ·') }} {{ i18n.number(p.total.kg) }} {{ i18n.t('kg reciclados') }}</p>
       @if (p.objetivo.meta; as m) {
-        <h3>{{ m.nome }} · {{ m.faltam ? m.progresso + '%' : 'Meta atingida' }}</h3>
-        <progress aria-label="Meta" max="100" [value]="m.progresso"></progress>
+        <h3>{{ m.nome }} · {{ m.faltam ? i18n.number(m.progresso) + '%' : i18n.t('Meta atingida') }}</h3>
+        <progress [attr.aria-label]="i18n.t('Meta')" max="100" [value]="m.progresso"></progress>
       }
     }
-    <button class="action" (click)="reset()">Próxima pesagem</button>
+    <button class="action" (click)="reset()">{{ i18n.t('Próxima pesagem') }}</button>
   </div>
 } @else {
   <form class="split" (ngSubmit)="onBtnContinuar(title, content, footer)">
     <div class="panel">
-      <h2>1. Identifique o consumidor</h2>
+      <h2>{{ i18n.t('1. Identifique o consumidor') }}</h2>
       <input
         class="field"
         style="width: 100%"
-        aria-label="Consumidor"
-        placeholder="Nome, e-mail ou código"
+        [attr.aria-label]="i18n.t('Consumidor')"
+        placeholder="{{ i18n.t('Nome, e-mail ou código') }}"
         #searchBox
         (input)="onPocurarUsuario(searchBox.value)"
       />
       @if (procurandoUsuarioLoad) {
-        <p>Pesquisando…</p>
+        <p>{{ i18n.t('Pesquisando…') }}</p>
       }
       @for (u of pesquisaUsuario; track u.id) {
         <button type="button" class="plain" (click)="select(u); searchBox.value = u.nome">
@@ -36,10 +36,10 @@
       @if (usuarioSelecionado.id) {
         <p>#{{ usuarioSelecionado.id }} · {{ usuarioSelecionado.email }}</p>
       }
-      <h2 style="margin-top: 28px">2. Informe o material e o peso</h2>
+      <h2 style="margin-top: 28px">{{ i18n.t('2. Informe o material e o peso') }}</h2>
       <div class="grid">
         <label
-          >Material<select
+          >{{ i18n.t('Material') }}<select
             class="field"
             style="width: 100%"
             name="material"
@@ -47,12 +47,12 @@
             (ngModelChange)="onReciclavelSelecionado()"
           >
             @for (r of reciclavelLista; track r.id) {
-              <option [ngValue]="r">{{ r.nome }} · {{ r.ponto }} pts/kg</option>
+              <option [ngValue]="r">{{ r.nome }} · {{ i18n.number(r.ponto) }} pts/kg</option>
             }
           </select></label
         >
         <label
-          >Peso em kg<input
+          >{{ i18n.t('Peso em kg') }}<input
             class="field"
             type="number"
             min="0.001"
@@ -65,16 +65,16 @@
       </div>
     </div>
     <div class="panel">
-      <small>Prévia do crédito</small><strong class="metric">{{ pontos }} pontos</strong>
+      <small>{{ i18n.t('Prévia do crédito') }}</small><strong class="metric">{{ i18n.points(pontos) }}</strong>
       @if (profile; as p) {
         <div class="line">
-          Saldo atual <b>{{ p.objetivo.saldo }}</b>
+          {{ i18n.t('Saldo atual') }} <b>{{ i18n.number(p.objetivo.saldo) }}</b>
         </div>
         <div class="line">
-          Saldo previsto <b>{{ p.objetivo.saldo + pontos }}</b>
+          {{ i18n.t('Saldo previsto') }} <b>{{ i18n.number(p.objetivo.saldo + pontos) }}</b>
         </div>
         @if (p.objetivo.meta; as m) {
-          <p>Meta · {{ m.nome }} ({{ m.preco }} pts)</p>
+          <p>{{ i18n.t('Meta ·') }} {{ m.nome }} ({{ i18n.number(m.preco) }} pts)</p>
         }
       }
       <button
@@ -82,19 +82,19 @@
         style="margin-top: 16px"
         [disabled]="!profile || pontos <= 0 || btnConfirmarLoading"
       >
-        Revisar pesagem
+        {{ i18n.t('Revisar pesagem') }}
       </button>
     </div>
   </form>
 }
-<ng-template #title>Confirmar pesagem</ng-template>
+<ng-template #title>{{ i18n.t('Confirmar pesagem') }}</ng-template>
 <ng-template #content
   ><h2>{{ usuarioSelecionado.nome }}</h2>
-  {{ peso }} kg de {{ reciclavelSelecionado.nome }} · {{ pontos }} pontos</ng-template
+  {{ i18n.number(peso) }} {{ i18n.t('kg de') }} {{ reciclavelSelecionado.nome }} · {{ i18n.points(pontos) }}</ng-template
 >
 <ng-template #footer let-ref="modalRef"
-  ><button nz-button [disabled]="btnConfirmarLoading" (click)="ref.destroy()">Voltar</button>
+  ><button nz-button [disabled]="btnConfirmarLoading" (click)="ref.destroy()">{{ i18n.t('Voltar') }}</button>
   <button nz-button nzType="primary" (click)="onConfirmarPesagem(ref)" [nzLoading]="btnConfirmarLoading">
-    Confirmar
+    {{ i18n.t('Confirmar') }}
   </button></ng-template
 >

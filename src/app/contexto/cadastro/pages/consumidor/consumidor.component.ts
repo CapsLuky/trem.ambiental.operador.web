@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
@@ -19,6 +20,7 @@ import { EPermissaoAcesso } from '@EnumCommon';
   standalone: false,
 })
 export class ConsumidorComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('participants');
   editCache: { [key: string]: { edit: boolean; data: IUsuario } } = {};
   public usuarioLista: IUsuario[] = [];
   admin = false;
@@ -63,7 +65,7 @@ export class ConsumidorComponent implements OnInit, OnDestroy {
           this.updateEditCache();
         } else {
           this.usuarioLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -97,7 +99,7 @@ export class ConsumidorComponent implements OnInit, OnDestroy {
           this.perfilLista = [...resp.payload];
         } else {
           this.perfilLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -124,7 +126,7 @@ export class ConsumidorComponent implements OnInit, OnDestroy {
 
   onSalvarEdicao(id: number): void {
     if (!validarEmail(this.editCache[id].data.email)) {
-      this._notificao.warning('Atenção', `Digite um email válido`);
+      this._notificao.warning(this.i18n.t('Atenção'), `Digite um email válido`);
       return;
     }
 
@@ -166,7 +168,7 @@ export class ConsumidorComponent implements OnInit, OnDestroy {
               result.messages[0].mensagem,
             );
         } else {
-          this._notificao.error('ERRO', `Ocorreu um erro ao atualizar ${this.editCache[id].data.nome}`, {
+          this._notificao.error(this.i18n.t('ERRO'), `Ocorreu um erro ao atualizar ${this.editCache[id].data.nome}`, {
             nzDuration: 0,
           });
         }

@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Router } from '@angular/router';
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
@@ -11,6 +12,7 @@ import { AutenticacaoService } from './../../../contexto/autenticacao/services/a
     standalone: false
 })
 export class MenuSuperiorComponent implements OnInit {
+  readonly i18n = useLanguage('common');
   public usuarioLogado: string;
   @Input() menuLateralFechadoInput = false;
   @Output() menuLateralAbertoClick = new EventEmitter<boolean>();
