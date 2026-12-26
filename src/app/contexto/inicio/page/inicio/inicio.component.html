@@ -1,31 +1,34 @@
-<nz-layout style="height: 100vh;">
-  <nz-header>
-    <component-menu-superior
-    [menuLateralFechadoInput]="menuLateralFechado"
-    (menuLateralAbertoClick)="onAbrirFecharMenu()">
-  </component-menu-superior>
-  </nz-header>
-
-  <nz-layout>
-    <nz-sider [nzTheme]="'light'"
-              style="background:#fff; overflow: auto;"
-              [nzReverseArrow]="'false'"
-              nzCollapsible
-              [(nzCollapsed)]="menuLateralFechado"
-              [nzTrigger]="null"
-              [nzCollapsedWidth]="0">
-      <component-menu-lateral></component-menu-lateral>
-    </nz-sider>
-
-    <nz-layout>
-
-      <!-- <ui-element-cabecalho></ui-element-cabecalho> -->
-
-      <nz-content>
-
-        <router-outlet></router-outlet>
-
-      </nz-content>
-    </nz-layout>
-  </nz-layout>
-</nz-layout>
+<div class="desk" [class.closed]="collapsed">
+  <nav>
+    <img src="assets/clara.svg" alt="Trem Ambiental" width="196" />
+    @for (l of links; track l[2]) {
+      @if (l[0]) {
+        <small>{{ l[0] }}</small>
+      }
+      <a
+        [routerLink]="l[2]"
+        routerLinkActive="selected"
+        [attr.aria-label]="l[1]"
+        [title]="l[1]"
+        (click)="collapsed = window.innerWidth < 940"
+        ><i [attr.data-icon]="l[3]"></i><span>{{ l[1] }}</span></a
+      >
+    }
+  </nav>
+  <div class="workspace">
+    <header>
+      <button class="plain" aria-label="Alternar menu" [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
+        <i data-icon="Menu"></i>
+      </button>
+      <span class="crumb"
+        >Gestão　/　<b>{{ label }}</b></span
+      ><span class="grow"></span>
+      <a routerLink="/pesagem/coleta" class="action">+ Nova pesagem</a>
+      <div class="identity">
+        {{ user.nome }}<br /><span>{{ role === 1 ? 'Administrador' : 'Operador' }}</span>
+      </div>
+      <button class="plain" (click)="exit()" aria-label="Sair"><i data-icon="LogOut"></i></button>
+    </header>
+    <main class="wrap"><router-outlet /></main>
+  </div>
+</div>

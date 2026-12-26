@@ -1,3 +1,4 @@
+import {RotaGuardService} from "../common/services/rota-guard.service";
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Routes, RouterModule } from '@angular/router';
@@ -8,6 +9,7 @@ const contextoRotas: Routes = [
   {
     path: '', component: InicioComponent, children:
     [
+      ...["dashboard","relatorios","participante/:id"].map(path=>({path,canActivate:[RotaGuardService],data:{permisoes:path==="relatorios"?["1"]:["2"]},loadComponent:()=>import("../dashboard").then(m=>m.Dashboard)})),
       {
         path: 'pesagem',
         loadChildren: () =>

@@ -1,37 +1,57 @@
 <section>
   <article>
     <div>
-      <span>Cadastrar produtos</span>
-      <button nz-button nzType="default"
-        [nzLoading]="onBtnAdicionarLoad"
-      (click)="onBtnAdicionar()">Adicionar</button>
+      <h1>Catálogo e estoque</h1>
+      <input
+        class="field"
+        aria-label="Pesquisar produto"
+        placeholder="Pesquisar produto"
+        [(ngModel)]="searchValue"
+        (ngModelChange)="onPesquisarPorNome()"
+      />
+      <select class="field" aria-label="Disponibilidade" [(ngModel)]="filter" (change)="onPesquisarPorNome()">
+        <option value="">Todos</option>
+        <option>Disponível</option>
+        <option>Crítico</option>
+        <option>Esgotado</option>
+      </select>
+      <button nz-button nzType="primary" [nzLoading]="onBtnAdicionarLoad" (click)="onBtnAdicionar()">
+        Adicionar
+      </button>
     </div>
   </article>
 
   <article>
-    <nz-table #editRowTable
+    <nz-table
+      #editRowTable
       [nzScroll]="{ x: '1120px' }"
       nzBordered
       [nzData]="produtos"
       nzTableLayout="fixed"
       [nzLoading]="tabelaLoad"
-      [nzLoadingDelay]="200">
+      [nzLoadingDelay]="200"
+    >
       <thead>
         <tr>
           <th nzWidth="55px">Id</th>
-          <th nzWidth="145px" nzCustomFilter>Nome
-            <nz-filter-trigger [(nzVisible)]="visible" [nzActive]="searchValue.length > 0" [nzDropdownMenu]="menuPesquisaPorNome">
+          <th nzWidth="145px" nzCustomFilter>
+            Nome
+            <nz-filter-trigger
+              [(nzVisible)]="visible"
+              [nzActive]="searchValue.length > 0"
+              [nzDropdownMenu]="menuPesquisaPorNome"
+            >
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
           <th nzWidth="145px">Descrição</th>
-          <th nzWidth="75px">Valor</th>
-          <th>Validade dias</th>
+          <th nzWidth="75px">Pontos</th>
+          <th>Dias</th>
           <th>Tipo</th>
-          <th>Qtd em estoque</th>
-          <th>Qtd estoque baixo</th>
+          <th>Estoque</th>
+          <th>Mínimo</th>
           <th>Foto</th>
-          <th nzWidth="72px">Ativo</th>
+          <th nzWidth="95px">Ativo</th>
           <th>Ação</th>
         </tr>
       </thead>
@@ -45,46 +65,96 @@
               <td>{{ data.valorPontos }}</td>
               <td>{{ data.validade }}</td>
               <td>{{ data.tipo.nome }}</td>
-              <td>{{ data.quantidadeEstoque }}</td>
+              <td>
+                <span class="chip" [class.warn]="data.quantidadeEstoque <= data.quantidadeEstoqueBaixo"
+                  >{{ data.quantidadeEstoque }} · {{ availability(data) }}</span
+                >
+              </td>
               <td>{{ data.quantidadeEstoqueBaixo }}</td>
-              <td><button nz-button [nzLoading]="onBtnUploadLoad" disabled="true" ><i nz-icon nzType="upload"></i></button></td>
-              <td><label nzDisabled nz-checkbox [(ngModel)]="data.ativo"></label></td>
-              <td><a (click)="onStartEdit(data.id)">Editar</a></td>
+              <td>
+                <img
+                  class="thumb"
+                  alt=""
+                  [src]="photos[data.id] || '/assets/foto-produtos/' + data.id + '.jpg'"
+                  (error)="$any($event.target).src = '/assets/icon.svg'"
+                />
+              </td>
+              <td>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+              </td>
+              <td><button class="plain" (click)="onStartEdit(data.id)">Editar</button></td>
             } @else {
               <td><input type="text" nz-input disabled [(ngModel)]="editCache[data.id].data.id" /></td>
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.nome" /></td>
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.descricao" /></td>
-              <td><nz-input-number [nzMin]="0" [nzStep]="10" [(ngModel)]="editCache[data.id].data.valorPontos"></nz-input-number></td>
-              <td><nz-input-number [nzMin]="1" [nzStep]="10" [(ngModel)]="editCache[data.id].data.validade"></nz-input-number></td>
               <td>
-                <nz-select nzPlaceHolder="Escolha o tipo"
+                <nz-input-number
+                  [nzMin]="0"
+                  [nzStep]="10"
+                  [(ngModel)]="editCache[data.id].data.valorPontos"
+                ></nz-input-number>
+              </td>
+              <td>
+                <nz-input-number
+                  [nzMin]="1"
+                  [nzStep]="10"
+                  [(ngModel)]="editCache[data.id].data.validade"
+                ></nz-input-number>
+              </td>
+              <td>
+                <nz-select
+                  nzPlaceHolder="Escolha o tipo"
                   [(ngModel)]="editCache[data.id].data.tipo.valor"
                   required
                   (ngModelChange)="onTipoSelecionado($event, data.id)"
-                  [nzDisabled]="onDesativarCombobox">
+                  [nzDisabled]="onDesativarCombobox"
+                >
                   @for (tipo of produtoTipoLista; track tipo) {
-                    <nz-option
-                      [nzLabel]="tipo.nome"
-                      [nzValue]="tipo.valor">
-                      {{tipo.nome}}
+                    <nz-option [nzLabel]="tipo.nome" [nzValue]="tipo.valor">
+                      {{ tipo.nome }}
                     </nz-option>
                   }
                 </nz-select>
               </td>
-              <td><nz-input-number [nzMin]="0" [nzStep]="10" nz-input [(ngModel)]="editCache[data.id].data.quantidadeEstoque"></nz-input-number></td>
-              <td><nz-input-number [nzMin]="1" [nzStep]="10" [(ngModel)]="editCache[data.id].data.quantidadeEstoqueBaixo"></nz-input-number></td>
               <td>
-                <input style="display: none"
-                  type="file" (change)="onFileChanged($event, data.id)"
-                  #fileInput>
-                <button nz-button [nzLoading]="onBtnUploadLoad">
-                  <i nz-icon nzType="upload" (click)="fileInput.click()"></i>
+                <nz-input-number
+                  [nzMin]="0"
+                  [nzStep]="10"
+                  nz-input
+                  [(ngModel)]="editCache[data.id].data.quantidadeEstoque"
+                ></nz-input-number>
+              </td>
+              <td>
+                <nz-input-number
+                  [nzMin]="1"
+                  [nzStep]="10"
+                  [(ngModel)]="editCache[data.id].data.quantidadeEstoqueBaixo"
+                ></nz-input-number>
+              </td>
+              <td>
+                <input
+                  style="display: none"
+                  accept="image/jpeg"
+                  type="file"
+                  (change)="onFileChanged($event, data.id)"
+                  #fileInput
+                />
+                @if (preview) {
+                  <img [src]="preview" alt="Prévia" class="thumb" />
+                }
+                <button
+                  nz-button
+                  [nzLoading]="onBtnUploadLoad"
+                  aria-label="Enviar foto"
+                  (click)="fileInput.click()"
+                >
+                  <i nz-icon nzType="upload"></i>
                 </button>
               </td>
-              <td> <label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
+              <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <a (click)="onSalvarEdicao(data.id)" class="save">Salvar</a>&nbsp;
-                <a (click)="onCancelarEdicao(data.id)">Cancelar</a>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>&nbsp;
+                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
               </td>
             }
           </tr>
@@ -98,14 +168,18 @@
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
       <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
-      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">Pesquisar</button>
+      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
+        Pesquisar
+      </button>
       <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
     </div>
   </div>
 </nz-dropdown-menu>
 
-<component-cadastro-produto-form [visivel]=mostrarFormularioAdicionarProduto
-  [produtoTipoLista]=produtoTipoLista
+<component-cadastro-produto-form
+  [visivel]="mostrarFormularioAdicionarProduto"
+  [produtoTipoLista]="produtoTipoLista"
   (visivelEvent)="onBtnAdicionar()"
-  (atualizarTabelaEvent)="onBuscarProtudos()">
+  (atualizarTabelaEvent)="onBuscarProtudos()"
+>
 </component-cadastro-produto-form>

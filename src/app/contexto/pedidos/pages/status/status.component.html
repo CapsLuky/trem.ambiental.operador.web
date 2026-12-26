@@ -1,7 +1,9 @@
+<h1>Detalhes e entrega</h1>
 <section>
   <article>
     <span class="font-medio">Digite o código do pedido</span>
     <nz-input-number
+      nzPlaceHolder="Código"
       [nzMin]="0"
       [nzStep]="1"
       [(ngModel)]="idPedido"
@@ -9,11 +11,11 @@
     ></nz-input-number>
     <button
       nz-button
-      nzType="default"
+      nzType="primary"
       [disabled]="onBtnPesquisarPedidoDisabled"
       [nzLoading]="onBtnPesquisarPedidoLoad"
       (click)="onBtnPesquisarPedido()"
-      >
+    >
       Pesquisar
     </button>
   </article>
@@ -28,24 +30,22 @@
             </h4>
           </div>
           <div class="font-medio espaco">
-            <label>Pedido &nbsp;</label>
+            <label for="situation">Pedido &nbsp;</label>
             @if (pedido.pedidoStatus !== 1) {
               <label>
-                <strong>{{statusSelecionado?.nome}}</strong>
+                <strong>{{ statusSelecionado?.nome }}</strong>
               </label>
             } @else {
               <nz-select
+                nzId="situation"
                 nzShowSearch
                 nzPlaceHolder="Selecione um item"
                 [(ngModel)]="statusSelecionado"
                 [nzLoading]="onStatusLoad"
                 (ngModelChange)="onStatusSelecionado()"
-                >
+              >
                 @for (reciclavel of statusLista; track reciclavel) {
-                  <nz-option
-                    [nzLabel]="reciclavel.nome"
-                    [nzValue]="reciclavel"
-                    >
+                  <nz-option [nzLabel]="reciclavel.nome" [nzValue]="reciclavel">
                     {{ reciclavel.nome }}
                   </nz-option>
                 }
@@ -54,15 +54,15 @@
           </div>
           <div class="font-medio espaco">
             <label>Data do pedido: &nbsp;</label>
-            <label>{{ pedido.dataPedido | date: "dd/MM/yyyy" }}</label>
+            <label>{{ pedido.dataPedido | date: 'dd/MM/yyyy' }}</label>
           </div>
           <div class="font-medio espaco">
             <label>Validade do pedido: &nbsp;</label>
-            <label>{{ pedido.validade | date: "dd/MM/yyyy" }}</label>
+            <label>{{ pedido.validade | date: 'dd/MM/yyyy' }}</label>
           </div>
           <div class="font-medio espaco">
             <label for="">Última atualização: &nbsp;</label>
-            <label>{{ pedido.dataUltimaAtualizacao | date: "dd/MM/yyyy" }}</label>
+            <label>{{ pedido.dataUltimaAtualizacao | date: 'dd/MM/yyyy' }}</label>
           </div>
         </div>
         <div>
@@ -86,14 +86,13 @@
           class="btn_finalizar"
           [disabled]="onBtnFecharPedidoDisable"
           nz-button
-          nzType="default"
+          nzType="primary"
           [nzLoading]="onBtnFinalizarPedidoLoad"
           (click)="onFinalizarPedido()"
-          >
+        >
           Finalizar Pedido
         </button>
       </article>
     </nz-spin>
   }
-
 </section>

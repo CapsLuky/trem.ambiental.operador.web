@@ -12,11 +12,11 @@ import { ISituacaoPedido } from './../../models/ISituacaoPedido';
 import { StatusService } from './../../services/status.service';
 
 @Component({
-    selector: 'app-status',
-    templateUrl: './status.component.html',
-    styleUrls: ['./status.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-status',
+  templateUrl: './status.component.html',
+  styleUrls: ['./status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class StatusComponent implements OnInit, OnDestroy {
   private _destroySubscribes$ = new Subject<void>();
@@ -27,32 +27,38 @@ export class StatusComponent implements OnInit, OnDestroy {
   public onBtnFinalizarPedidoLoad = false;
   public onStatusLoad = false;
   public onBtnFecharPedidoDisable = true;
-  public pedido: ISituacaoPedido = { idPedido: 0, idUsuario: 0, nomeUsuario: '', valorTotal: 0, pedidoStatus: 0, validade: '', dataPedido: '', items: [] };
+  public pedido: ISituacaoPedido = {
+    idPedido: 0,
+    idUsuario: 0,
+    nomeUsuario: '',
+    valorTotal: 0,
+    pedidoStatus: 0,
+    validade: '',
+    dataPedido: '',
+    items: [],
+  };
   public statusLista: IStatusPedido[] = [];
   public statusSelecionado?: IStatusPedido = { valor: 0, nome: '' };
 
-  constructor(private readonly route: ActivatedRoute,
+  constructor(
+    private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly _statusService: StatusService,
-    private readonly _notificao: NzNotificationService) {
-  }
+    private readonly _notificao: NzNotificationService,
+  ) {}
 
   ngOnInit(): void {
-
     this.buscarStatusPedido();
 
-    this.route.params.pipe(takeUntil(this._destroySubscribes$)).subscribe(
-      (params: Params) => {
-
-        if (isNaN(+params['idPedido'])) {
-          return;
-        } else {
-          this.idPedido = +params['idPedido'];
-        }
-
-        if (this.statusLista.length) this.buscarSituacaoPedido(this.idPedido);
+    this.route.params.pipe(takeUntil(this._destroySubscribes$)).subscribe((params: Params) => {
+      if (isNaN(+params['idPedido'])) {
+        return;
+      } else {
+        this.idPedido = +params['idPedido'];
       }
-    );
+
+      if (this.statusLista.length) this.buscarSituacaoPedido(this.idPedido);
+    });
   }
 
   onBtnPesquisarPedido() {
@@ -66,56 +72,60 @@ export class StatusComponent implements OnInit, OnDestroy {
   }
 
   buscarSituacaoPedido(idPedido: number) {
-
     this.onBtnPesquisarPedidoLoad = true;
-    this._statusService.BuscarSituacaoPedido(idPedido)
+    this._statusService
+      .BuscarSituacaoPedido(idPedido)
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.onBtnPesquisarPedidoLoad = false;
-        })
+        }),
       )
-      .subscribe(
-        resp => {
-          if (resp.success) {
-            this.pedido = { ...resp.payload };
-            this.statusSelecionado = this.statusLista.find(item => item.valor === this.pedido.pedidoStatus);
+      .subscribe((resp) => {
+        if (resp.success) {
+          this.pedido = { ...resp.payload };
+          this.statusSelecionado = this.statusLista.find((item) => item.valor === this.pedido.pedidoStatus);
 
-            if (isNullOrUndefined(this.statusSelecionado)) {
-              this.pedido = { idPedido: 0, idUsuario: 0, nomeUsuario: '', valorTotal: 0, pedidoStatus: 0, validade: '', dataPedido: '', items: [] };
-            }
+          if (isNullOrUndefined(this.statusSelecionado)) {
+            this.pedido = {
+              idPedido: 0,
+              idUsuario: 0,
+              nomeUsuario: '',
+              valorTotal: 0,
+              pedidoStatus: 0,
+              validade: '',
+              dataPedido: '',
+              items: [],
+            };
+          }
 
-            if (resp.messages.length > 0)
-              this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
-          }
-          else {
-            this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
-          }
+          if (resp.messages.length > 0)
+            this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
+        } else {
+          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
         }
-      );
+      });
   }
 
   buscarStatusPedido() {
     this.onStatusLoad = true;
-    this._statusService.BuscarStatusPedido()
+    this._statusService
+      .BuscarStatusPedido()
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.onStatusLoad = false;
-        })
+        }),
       )
-      .subscribe(
-        resp => {
-          if (resp.success) {
-            this.statusLista = [...resp.payload];
-            if (this.idPedido) this.buscarSituacaoPedido(this.idPedido);
-          }
-          else {
-            this.statusLista = [];
-            this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
-          }
+      .subscribe((resp) => {
+        if (resp.success) {
+          this.statusLista = [...resp.payload];
+          if (this.idPedido) this.buscarSituacaoPedido(this.idPedido);
+        } else {
+          this.statusLista = [];
+          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
         }
-      );
+      });
   }
 
   onStatusSelecionado() {
@@ -139,33 +149,35 @@ export class StatusComponent implements OnInit, OnDestroy {
   }
 
   onFinalizarPedido() {
+    if (this.onBtnFinalizarPedidoLoad) return;
     this.onBtnFinalizarPedidoLoad = true;
     this.onBtnPesquisarPedidoDisabled = true;
-    const finalizarPedidoModel: FinalizarPedidoModel = { IdPedido: this.idPedido, PedidoStatus: this.statusSelecionado?.valor }
+    const finalizarPedidoModel: FinalizarPedidoModel = {
+      IdPedido: this.idPedido,
+      PedidoStatus: this.statusSelecionado?.valor,
+    };
 
-    this._statusService.FinalizarPedido(finalizarPedidoModel)
+    this._statusService
+      .FinalizarPedido(finalizarPedidoModel)
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.onBtnFinalizarPedidoLoad = false;
           this.onBtnPesquisarPedidoDisabled = false;
-        })
+        }),
       )
-      .subscribe(
-        resp => {
-          if (resp.success) {
-            if (resp.payload && this.idPedido) {
-              this.onBtnFecharPedidoDisable = true;
-              this.buscarSituacaoPedido(this.idPedido);
-            }
-            if (resp.messages.length > 0)
-              this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
+      .subscribe((resp) => {
+        if (resp.success) {
+          if (resp.payload && this.idPedido) {
+            this.onBtnFecharPedidoDisable = true;
+            this.buscarSituacaoPedido(this.idPedido);
           }
-          else {
-            this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
-          }
+          if (resp.messages.length > 0)
+            this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
+        } else {
+          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
         }
-      );
+      });
   }
 
   ngOnDestroy() {

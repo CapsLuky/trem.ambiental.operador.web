@@ -1,77 +1,123 @@
+<div class="heading">
+  <h1>Pedidos</h1>
+  <div class="row">
+    <button class="outline" aria-label="Exportar pedidos XLSX" (click)="onExportarParaExcel()">
+      Exportar pedidos XLSX
+    </button>
+    <button nz-button [nzLoading]="onBtnExpirarPedidosLoad" (click)="onBtnExpirarPedidos()">
+      Expirar pedidos
+    </button>
+  </div>
+</div>
+<div class="heading">
+  <div class="row">
+    @for (c of counts; track c[0]) {
+      <span class="chip">{{ c[0] }} · {{ c[1] }}</span>
+    }
+  </div>
+  <div class="row">
+    <label>De <input class="field" type="date" [(ngModel)]="from" (change)="range()" /></label>
+    <label>Até <input class="field" type="date" [(ngModel)]="to" (change)="range()" /></label>
+  </div>
+</div>
 <section>
   <article>
-
-    <div>
-      <span>Exportar</span>
-      <a aria-label="Exportar pedidos XLSX" style="cursor: pointer" (click)="onExportarParaExcel()">
-        <i
-          nz-icon
-          nzType="file-excel"
-          style="font-size: 26px"
-          nzTheme="twotone"
-        ></i>
-      </a>
-    </div>
-
-    <div>
-      <button
-        nz-button
-        nzType="default"
-        [nzLoading]="onBtnExpirarPedidosLoad"
-        (click)="onBtnExpirarPedidos()"
-        >
-        Expirar Pedidos
-      </button>
-    </div>
-
-  </article>
-
-  <article>
-
-    <nz-table #dt [nzData]="table.rows" [nzLoading]="tabelaLoad" [nzPageSize]="20" [nzShowTotal]="total"
-      nzShowSizeChanger [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'1200px'}">
+    <nz-table
+      #dt
+      [nzData]="table.rows"
+      [nzLoading]="tabelaLoad"
+      [nzPageSize]="20"
+      [nzShowTotal]="total"
+      [nzShowSizeChanger]="false"
+      [nzPageSizeOptions]="[10, 20, 25, 50]"
+      [nzScroll]="{ x: '1200px' }"
+    >
       <thead>
         <tr>
           <th nzWidth="90px">
             Código
-            <input nz-input type="search" aria-label="Filtrar id" (input)="table.change('id', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar id"
+              (input)="table.change('id', $any($event.target).value)"
+            />
           </th>
           <th nzWidth="150px">
             Nome
-            <input nz-input type="search" aria-label="Filtrar nome" (input)="table.change('nome', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar nome"
+              (input)="table.change('nome', $any($event.target).value)"
+            />
           </th>
           <th nzWidth="238px">
             Email
-            <input nz-input type="search" aria-label="Filtrar email" (input)="table.change('email', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar email"
+              (input)="table.change('email', $any($event.target).value)"
+            />
           </th>
           <th nzWidth="120px">
             Status
-            <input nz-input type="search" aria-label="Filtrar status" (input)="table.change('status', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar status"
+              (input)="table.change('status', $any($event.target).value)"
+            />
           </th>
           <th nzWidth="95px">Valor total</th>
           <th>
             Validade
-            <input nz-input type="date" aria-label="Filtrar validade" (change)="table.date('validade', $any($event.target).value)">
+            <input
+              nz-input
+              type="date"
+              aria-label="Filtrar validade"
+              (change)="table.date('validade', $any($event.target).value)"
+            />
           </th>
           <th>
             Data pedido
-            <input nz-input type="date" aria-label="Filtrar dataPedido" (change)="table.date('dataPedido', $any($event.target).value)">
+            <input
+              nz-input
+              type="date"
+              aria-label="Filtrar dataPedido"
+              (change)="table.date('dataPedido', $any($event.target).value)"
+            />
           </th>
           <th>
             Data fechamento
-            <input nz-input type="date" aria-label="Filtrar dataFechamento" (change)="table.date('dataFechamento', $any($event.target).value)">
+            <input
+              nz-input
+              type="date"
+              aria-label="Filtrar dataFechamento"
+              (change)="table.date('dataFechamento', $any($event.target).value)"
+            />
           </th>
         </tr>
       </thead>
       <tbody>
         @for (data of dt.data; track data) {
           <tr>
-            <td><a [routerLink]="['/pedido/status/', data.id]">{{ data.id }}</a></td>
+            <td>
+              <a [routerLink]="['/pedido/status/', data.id]">{{ data.id }}</a>
+            </td>
             <td>{{ data.nome }}</td>
             <td>{{ data.email }}</td>
-            <td>{{ data.status }}</td>
+            <td>
+              <span class="chip" [class.warn]="data.status !== 'Entregue'">{{ data.status }}</span>
+            </td>
             <td>{{ data.valorTotal }}</td>
-            <td>{{ data.validade }}</td>
+            <td>
+              {{ data.validade }}
+              @if (urgent.has(data.id)) {
+                <span class="chip warn">Verificar prazo</span>
+              }
+            </td>
             <td>{{ data.dataPedido }}</td>
             <td>{{ data.dataFechamento }}</td>
           </tr>

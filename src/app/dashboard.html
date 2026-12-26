@@ -1,0 +1,204 @@
+@if (error) {
+  <p role="alert">{{ error }} <button class="outline" (click)="load()">Tentar novamente</button></p>
+}
+@if (busy) {
+  <p role="status">Buscando dados…</p>
+}
+@if (person; as p) {
+  <a routerLink="/cadastro/consumidor">← Consumidores</a>
+  <h1>{{ p.perfil.nome }}</h1>
+  <p>{{ p.perfil.email }} · {{ active ? 'Ativo' : 'Inativo' }} nos últimos 30 dias</p>
+  <div class="tiles">
+    <div class="tile">
+      Saldo<strong class="metric">{{ p.objetivo.saldo }} pts</strong>
+    </div>
+    <div class="tile">
+      Total reciclado<strong class="metric">{{ p.total.kg }} kg</strong>
+    </div>
+    <div class="tile">
+      Última participação<strong class="metric">{{
+        (p.atividades[0]?.data | date: 'dd/MM/yy') || '—'
+      }}</strong>
+    </div>
+    <div class="tile">
+      Meta<strong class="metric">{{ p.objetivo.meta ? p.objetivo.meta.progresso + '%' : '—' }}</strong
+      >{{ p.objetivo.meta?.nome || 'Sem meta' }}
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Pesagens válidas</h2>
+      @for (a of p.atividades; track $index) {
+        <div class="line">
+          {{ a.data | date: 'dd/MM/yy' }} · {{ a.nome }}<b>{{ a.kg }} kg · {{ a.pontos }} pts</b>
+        </div>
+      } @empty {
+        Sem pesagens.
+      }
+    </div>
+    <div class="panel">
+      <h2>Pedidos</h2>
+      @for (o of p.pedidos; track o.codigo) {
+        <div class="line">
+          #{{ o.codigo }} · {{ o.itens }} <b>{{ o.situacao }}</b>
+        </div>
+      } @empty {
+        Sem pedidos.
+      }
+    </div>
+  </div>
+} @else {
+  <div class="heading">
+    <div>
+      <h1>{{ report ? 'Engajamento e recompensas' : admin ? 'Visão geral' : 'Painel de operação' }}</h1>
+      <span class="muted"
+        >{{ start | date: 'dd/MM/yyyy' }} – {{ end | date: 'dd/MM/yyyy' }} · Comparação com o período
+        anterior</span
+      >
+    </div>
+    <div class="row">
+      <select
+        class="field"
+        aria-label="Período"
+        [(ngModel)]="period"
+        [disabled]="busy"
+        (change)="period !== 'Personalizado' && load()"
+      >
+        @for (p of periods; track p) {
+          <option>{{ p }}</option>
+        }
+      </select>
+      @if (period === 'Personalizado') {
+        <input class="field" type="date" aria-label="Início" [(ngModel)]="start" /><input
+          class="field"
+          type="date"
+          aria-label="Fim"
+          [(ngModel)]="end"
+        />
+        <button class="action" (click)="load()">Aplicar</button>
+      }
+    </div>
+  </div>
+  @if (summary; as s) {
+    @if (!report) {
+      <div class="tiles">
+        @for (m of metrics; track m[0]) {
+          <div class="tile">
+            <div class="line" style="padding: 0; border: none">
+              {{ m[1] }} <i [attr.data-icon]="m[2]"></i>
+            </div>
+            <strong class="metric">{{ fmt.format(s.atual[m[0]]) }}{{ m[0] === 'kg' ? ' kg' : '' }}</strong>
+            <span class="chip" [class.warn]="s.atual[m[0]] < s.anterior[m[0]]">{{ delta(m[0]) }}</span>
+            <span class="muted">vs. {{ fmt.format(s.anterior[m[0]]) }}</span>
+          </div>
+        }
+      </div>
+      @if (!s.atual.ativos) {
+        <p>Nenhuma coleta neste período.</p>
+      }
+      <div class="split">
+        <div class="panel">
+          <h2>Evolução das coletas</h2>
+          <ta-chart [data]="weight" title="coletas" />
+        </div>
+        <div class="panel">
+          <h2>Materiais coletados</h2>
+          <ta-chart [data]="materials" kind="pie" title="materiais" />
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h2>Últimas pesagens</h2>
+          @for (a of s.ultimas; track $index) {
+            <div class="line">
+              <span class="muted">{{ a.data | date: 'dd/MM HH:mm' }}</span><b class="grow">{{ a.nome }}</b
+              >{{ a.material }}
+              <b>{{ a.kg }} kg</b>
+            </div>
+          } @empty {
+            Sem pesagens.
+          }
+        </div>
+        <div class="panel">
+          <h2>Operação agora</h2>
+          <a routerLink="/pedido/lista">{{ s.pendentes }} pedidos em aberto →</a>
+          <p>Vencidos ou com até 3 dias para retirada</p>
+          @for (v of s.vencimentos; track v.codigo) {
+            <a class="line" [routerLink]="['/pedido/status', v.codigo]"
+              >#{{ v.codigo }} · {{ v.nome }}
+              <span class="chip warn">{{ v.validade | date: 'dd/MM' }}</span></a
+            >
+          } @empty {
+            Nenhum alerta.
+          }
+          @if (admin) {
+            <h3 style="margin-top: 16px">Estoque crítico · {{ s.estoque.length }}</h3>
+            @for (e of s.estoque; track $index) {
+              <a routerLink="/cadastro/produto" class="line"
+                >{{ e.nome }}<b>{{ e.qtd }} un.</b></a
+              >
+            }
+          }
+        </div>
+      </div>
+    }
+    @if (engagement; as e) {
+      <h2>Metas dos participantes</h2>
+      <p>
+        Conversão das metas atingidas no período em pedidos até a data final. A entrega é contabilizada
+        separadamente.
+      </p>
+      <div class="tiles">
+        <div class="tile">
+          Ativas ao final<strong class="metric">{{ e.abertas }}</strong>
+        </div>
+        <div class="tile">
+          Atingidas<strong class="metric">{{ e.atingidas }}</strong>
+        </div>
+        <div class="tile">
+          Conversão em pedido<strong class="metric">{{
+            e.atingidas ? fmt.format((100 * e.convertidas) / e.atingidas) + '%' : '—'
+          }}</strong
+          >{{ e.convertidas }} pedidos
+        </div>
+        <div class="tile">
+          Retenção mensal<strong class="metric">{{ e.retencao === null ? '—' : e.retencao + '%' }}</strong
+          >Mês final vs. mês anterior
+        </div>
+      </div>
+      <div class="grid">
+        <div class="panel">
+          <h2>Participantes por dia</h2>
+          <p>{{ e.frequencia ?? '—' }} pesagens por participante no período</p>
+          <ta-chart [data]="people" unit="pessoas" kind="bar" title="participantes" />
+        </div>
+        <div class="panel">
+          <h2>Volume por material</h2>
+          @for (m of materials.labels; track m) {
+            <div class="line">
+              {{ m }} <b>{{ fmt.format(materials.values[$index]) }} kg</b>
+            </div>
+          } @empty {
+            Sem coletas.
+          }
+        </div>
+      </div>
+      @if (rewards; as r) {
+        <div class="grid">
+          @for (list of [r.desejadas, r.entregues]; track $index) {
+            <div class="panel">
+              <h2>{{ $first ? 'Mais escolhidas como meta' : 'Mais entregues' }}</h2>
+              @for (item of list; track $index) {
+                <div class="line">
+                  {{ item.nome }}<b>{{ item.qtd }}</b>
+                </div>
+              } @empty {
+                Sem registros.
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+}

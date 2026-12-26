@@ -29,4 +29,20 @@ describe('ColetaComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('previews kg and clears points when a weight is removed', () => {
+    component.reciclavelSelecionado = {id: 1, nome: 'PET', ponto: 20};
+    component.peso = 5;
+    component.onPesoKeyUp();
+    expect(component.pontos).toBe(100);
+    component.peso = 0;
+    component.onPesoKeyUp();
+    expect(component.pontos).toBe(0);
+  });
+
+  it('rotates the operation identifier for the next weighing', () => {
+    const previous = component.operation;
+    component.reset();
+    expect(component.operation).not.toBe(previous);
+  });
 });

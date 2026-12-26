@@ -1,51 +1,40 @@
-import { Component, HostListener, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-
+import { Component, inject, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
+import { TokenService } from '../../../autenticacao/services/token.service';
 @Component({
-    selector: 'page-inicio',
-    templateUrl: './inicio.component.html',
-    styleUrls: ['./inicio.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'page-inicio',
+  standalone: false,
+  templateUrl: './inicio.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class InicioComponent implements OnInit, OnChanges {
-
-  menuLateralFechado = false;
-  
-  constructor() { }
-
-  ngOnInit(): void {
-    this.isBiggerScreen();
+export class InicioComponent {
+  router = inject(Router);
+  token = inject(TokenService);
+  user = this.token.buscarTokenModel();
+  role = Number(this.user.role[0]);
+  window = window;
+  collapsed = window.innerWidth < 940;
+  @HostListener('window:resize')
+  syncViewport() { this.collapsed = window.innerWidth < 940; }
+  @HostListener('document:keydown.escape')
+  closeMobile() { if (window.innerWidth < 940) this.collapsed = true; }
+  exit() {
+    this.token.logout();
+    this.router.navigate(['/login']);
   }
-
-  ngOnChanges(changes: SimpleChanges) {
-    changes.menuLateralAberto.currentValue = !changes.menuLateralAberto.currentValue;
+  links = [
+    ['Visão geral', 'Painel', '/dashboard', 'LayoutDashboard'],
+    ['Operação', 'Nova pesagem', '/pesagem/coleta', 'Scale'],
+    ['', 'Histórico', '/pesagem/historicopesagem', 'History'],
+    ['Participantes', 'Consumidores', '/cadastro/consumidor', 'Users'],
+    ['', 'Ranking', '/pesagem/ranking', 'Trophy', 'admin'],
+    ['Recompensas', 'Catálogo e estoque', '/cadastro/produto', 'Package', 'admin'],
+    ['', 'Pedidos', '/pedido/lista', 'ClipboardList'],
+    ['Análises', 'Engajamento', '/relatorios', 'ChartColumn', 'admin'],
+    ['Configurações', 'Materiais', '/cadastro/reciclavel', 'Recycle', 'admin'],
+    ['', 'Minha conta', '/login/trocar-senha', 'UserRound'],
+  ].filter((l) => !l[4] || this.role === 1);
+  get label() {
+    return this.links.find((l) => this.router.url.startsWith(l[2]))?.[1] || 'Detalhes';
   }
-
-  onAbrirFecharMenu() {
-    this.menuLateralFechado = !this.menuLateralFechado;
-  }
-
-  // Calcula a largura da tela para esconder o menu lateral de forma altomática
-  @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
-    if (event.target.innerWidth < 768) {
-      this.menuLateralFechado = true;
-    } else {
-      this.menuLateralFechado = false;
-    }
-  }
-
-  isBiggerScreen() {
-    const width =
-      window.innerWidth ||
-      document.documentElement.clientWidth ||
-      document.body.clientWidth;
-
-    if (width < 768) {
-      this.menuLateralFechado = true;
-    } else {
-      this.menuLateralFechado = false;
-    }
-  }
-
 }
