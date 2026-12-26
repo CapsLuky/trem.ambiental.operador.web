@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { EPermissaoAcesso } from './../../../../common/enum/permissao-acesso.enum';
 import { AutenticacaoService } from './../../services/autenticacao.service';
 import { NgForm } from '@angular/forms';
@@ -19,6 +20,7 @@ import { finalize, takeUntil } from 'rxjs/operators';
   standalone: false,
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('authentication');
   public usuario: UsuarioOutputModel = new UsuarioOutputModel('', '');
   public processando = false;
   public mensagemError!: string;
@@ -73,7 +75,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.mensagemError = 'Acesso exclusivo para administradores e operadores.';
           }
         } else {
-          this.mensagemError = result.errors[0].mensagem;
+          this.mensagemError = this.i18n.notification(result.errors[0]);
         }
       });
   }

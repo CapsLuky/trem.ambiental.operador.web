@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { FinalizarPedidoModel } from './../../models/FinalizarPedido.model';
 import { EStatusPedido } from './../../models/StatusPedido.enum';
 import { IStatusPedido } from './../../models/IStatusPedido';
@@ -19,6 +20,7 @@ import { StatusService } from './../../services/status.service';
   standalone: false,
 })
 export class StatusComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('orders', () => this.refreshLabels());
   private _destroySubscribes$ = new Subject<void>();
 
   public idPedido?: number;
@@ -47,6 +49,11 @@ export class StatusComponent implements OnInit, OnDestroy {
     private readonly _notificao: NzNotificationService,
   ) {}
 
+  private pendingStatus?: number;
+  refreshLabels() {
+    this.pendingStatus = this.statusSelecionado?.valor;
+    this.buscarStatusPedido();
+  }
   ngOnInit(): void {
     this.buscarStatusPedido();
 
@@ -84,7 +91,8 @@ export class StatusComponent implements OnInit, OnDestroy {
       .subscribe((resp) => {
         if (resp.success) {
           this.pedido = { ...resp.payload };
-          this.statusSelecionado = this.statusLista.find((item) => item.valor === this.pedido.pedidoStatus);
+          this.statusSelecionado = this.statusLista.find((item) => item.valor === (this.pendingStatus || this.pedido.pedidoStatus));
+          this.pendingStatus = undefined;
 
           if (isNullOrUndefined(this.statusSelecionado)) {
             this.pedido = {
@@ -102,7 +110,7 @@ export class StatusComponent implements OnInit, OnDestroy {
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         } else {
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -123,7 +131,7 @@ export class StatusComponent implements OnInit, OnDestroy {
           if (this.idPedido) this.buscarSituacaoPedido(this.idPedido);
         } else {
           this.statusLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -175,7 +183,7 @@ export class StatusComponent implements OnInit, OnDestroy {
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         } else {
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }

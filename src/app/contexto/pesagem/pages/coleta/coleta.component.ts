@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { ProgramApi, Impact } from 'src/app/program';
 import { Component, inject, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
@@ -20,6 +21,7 @@ import { PesagemHistoricoModel } from '../../models/pesagemHistorico.model';
   standalone: false,
 })
 export class ColetaComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('collections', () => this.refreshLabels());
   api = inject(ProgramApi);
   profile?: Impact;
   success = false;
@@ -40,7 +42,7 @@ export class ColetaComponent implements OnInit, OnDestroy {
       const data = await this.api.request<Impact>('Impacto/participantes/' + u.id);
       if (this.usuarioSelecionado.id === u.id) this.profile = data;
     } catch {
-      this._notificao.error('Erro', 'Não foi possível consultar o saldo.');
+      this._notificao.error(this.i18n.t('Erro'), this.i18n.t('Não foi possível consultar o saldo.'));
     }
   }
   public confirmModal?: NzModalRef;
@@ -64,6 +66,10 @@ export class ColetaComponent implements OnInit, OnDestroy {
     private readonly _autenticacaoService: AutenticacaoService,
   ) {}
 
+  refreshLabels() {
+    this.buscarReciclavelLista();
+    if (this.usuarioSelecionado.id) this.select(this.usuarioSelecionado);
+  }
   ngOnInit(): void {
     this.buscarReciclavelLista();
     this.setupSearchDebouncer();
@@ -83,11 +89,12 @@ export class ColetaComponent implements OnInit, OnDestroy {
       .subscribe((resp) => {
         if (resp.success) {
           this.reciclavelLista = [...resp.payload];
+          this.reciclavelSelecionado = this.reciclavelLista.find(m => m.id === this.reciclavelSelecionado.id) ?? this.reciclavelSelecionado;
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         } else {
           this.reciclavelLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -127,7 +134,7 @@ export class ColetaComponent implements OnInit, OnDestroy {
           if (value === this.searchTerm && !this.usuarioSelecionado.id)
             this.pesquisaUsuario = [...resp.payload];
         } else {
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -143,7 +150,7 @@ export class ColetaComponent implements OnInit, OnDestroy {
       this.reciclavelSelecionado.id === 0 ||
       this.usuarioSelecionado.id === 0
     ) {
-      this._notificao.warning('Atenção', 'Selecione material, consumidor e o peso para continuar');
+      this._notificao.warning(this.i18n.t('Atenção'), this.i18n.t('Selecione material, consumidor e o peso para continuar'));
       return;
     }
 
@@ -190,9 +197,9 @@ export class ColetaComponent implements OnInit, OnDestroy {
           this.success = true;
           this.credited = this._pesagemHistorico!.ponto;
           this.select(this.usuarioSelecionado);
-          this._notificao.info('Sucesso', `Os pontos foram creditados para ${this.usuarioSelecionado.nome}`);
+          this._notificao.info(this.i18n.t('Sucesso'), this.i18n.t('Os pontos foram creditados para {{name}}', {name:this.usuarioSelecionado.nome}));
         } else {
-          this._notificao.error('Erro', 'Pesagem não registrada.');
+          this._notificao.error(this.i18n.t('Erro'), this.i18n.t('Pesagem não registrada.'));
           resp.errors.forEach((e) => {
             this._notificao.create(e.tipo, e.titulo, e.mensagem, { nzDuration: 0 });
           });

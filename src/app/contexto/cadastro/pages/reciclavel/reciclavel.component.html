@@ -1,8 +1,8 @@
 <section>
   <article>
     <div>
-      <h1>Materiais recicláveis</h1>
-      <button nz-button nzType="primary" (click)="onBtnAdicionar()">Adicionar</button>
+      <h1>{{ i18n.t('Materiais recicláveis') }}</h1>
+      <button nz-button nzType="primary" (click)="onBtnAdicionar()">{{ i18n.t('Adicionar') }}</button>
     </div>
   </article>
 
@@ -18,9 +18,9 @@
     >
       <thead>
         <tr>
-          <th>Id</th>
+          <th>{{ i18n.t('Id') }}</th>
           <th nzCustomFilter>
-            Nome
+            {{ i18n.t('Nome') }}
             <nz-filter-trigger
               [(nzVisible)]="visible"
               [nzActive]="searchValue.length > 0"
@@ -29,10 +29,10 @@
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
-          <th>Pontos por kg</th>
-          <th>Eficiência energética</th>
-          <th>Ativo</th>
-          <th>Ação</th>
+          <th>{{ i18n.t('Pontos por kg') }}</th>
+          <th>{{ i18n.t('Eficiência energética') }}</th>
+          <th>{{ i18n.t('Ativo') }}</th>
+          <th>{{ i18n.t('Ação') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -40,16 +40,17 @@
           <tr>
             @if (!editCache[data.id].edit) {
               <td>{{ data.id }}</td>
-              <td>{{ data.nome }}</td>
-              <td>{{ data.ponto }}</td>
+              <td>{{ i18n.display(data.nome, data.nomeEn) }}</td>
+              <td>{{ i18n.number(data.ponto) }}</td>
               <td>{{ data.eficienciaEnergetica }}</td>
               <td>
-                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? i18n.t('Ativo') : i18n.t('Inativo') }}</span>
               </td>
-              <td><button class="plain" (click)="startEdit(data.id)">Editar</button></td>
+              <td><button class="plain" (click)="startEdit(data.id)">{{ i18n.t('Editar') }}</button></td>
             } @else {
               <td><input type="text" nz-input disabled [(ngModel)]="editCache[data.id].data.id" /></td>
-              <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.nome" /></td>
+              <td><input type="text" nz-input [attr.aria-label]="i18n.t('Nome em português')" [(ngModel)]="editCache[data.id].data.nome" />
+                <input nz-input [attr.aria-label]="i18n.t('Nome em inglês (opcional)')" [placeholder]="i18n.t('Nome em inglês (opcional)')" [(ngModel)]="editCache[data.id].data.nomeEn" /></td>
               <td>
                 <input
                   type="number"
@@ -68,8 +69,8 @@
               </td>
               <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>
-                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">{{ i18n.t('Salvar') }}</button>
+                <button class="plain" (click)="onCancelarEdicao(data.id)">{{ i18n.t('Cancelar') }}</button>
               </td>
             }
           </tr>
@@ -82,11 +83,11 @@
 <nz-dropdown-menu #menuPesquisaPorNome="nzDropdownMenu">
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
-      <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
+      <input type="text" nz-input placeholder="{{ i18n.t('Pesquisar nome') }}" [(ngModel)]="searchValue" />
       <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
-        Pesquisar
+        {{ i18n.t('Pesquisar') }}
       </button>
-      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
+      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">{{ i18n.t('Resetar') }}</button>
     </div>
   </div>
 </nz-dropdown-menu>

@@ -1,6 +1,8 @@
 import { IProdutoTipo } from './IProdutoTipo';
 
 export class ProdutoModel {
+  nomeEn?: string;
+  descricaoEn?: string;
   public id: number;
   public nome: string;
   public descricao: string;

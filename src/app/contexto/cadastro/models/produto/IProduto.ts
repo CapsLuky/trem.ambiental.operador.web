@@ -1,6 +1,8 @@
 import { IProdutoTipo } from './IProdutoTipo';
 
 export interface IProduto {
+  nomeEn?: string;
+  descricaoEn?: string;
   id: number;
   nome: string;
   descricao: string;

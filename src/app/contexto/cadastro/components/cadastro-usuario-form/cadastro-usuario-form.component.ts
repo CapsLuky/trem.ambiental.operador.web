@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Subject } from 'rxjs';
@@ -20,6 +21,7 @@ import { AutenticacaoService } from 'src/app/contexto/autenticacao/services/aute
     standalone: false
 })
 export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('participants');
 
   @Input() visivel = false;
   @Input() perfilLista: IPerfil[] = [];
@@ -82,7 +84,7 @@ export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
           this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
       }
       else {
-        this._notificao.error('ERRO', result.errors[0].mensagem, {nzDuration: 0} );
+        this._notificao.error(this.i18n.t('ERRO'), result.errors[0].mensagem, {nzDuration: 0} );
       }
     });
   }

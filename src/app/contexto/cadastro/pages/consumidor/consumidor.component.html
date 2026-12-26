@@ -1,17 +1,17 @@
 <section>
   <article>
     <div>
-      <h1>Consumidores</h1>
+      <h1>{{ i18n.t('Consumidores') }}</h1>
       <input
         class="field"
         type="search"
-        aria-label="Buscar consumidor"
-        placeholder="Nome, e-mail ou código"
+        [attr.aria-label]="i18n.t('Buscar consumidor')"
+        placeholder="{{ i18n.t('Nome, e-mail ou código') }}"
         [(ngModel)]="searchValue"
         (ngModelChange)="onPesquisarPorNome()"
       />
       <button nz-button nzType="primary" [nzLoading]="onBtnAdicionarLoad" (click)="onBtnAdicionar()">
-        Adicionar
+        {{ i18n.t('Adicionar') }}
       </button>
     </div>
   </article>
@@ -28,9 +28,9 @@
     >
       <thead>
         <tr>
-          <th>Id</th>
+          <th>{{ i18n.t('Id') }}</th>
           <th nzCustomFilter>
-            Nome
+            {{ i18n.t('Nome') }}
             <nz-filter-trigger
               [(nzVisible)]="visible"
               [nzActive]="searchValue.length > 0"
@@ -39,10 +39,10 @@
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
-          <th>Email</th>
-          <th>Perfil</th>
-          <th>Ativo</th>
-          <th>Ação</th>
+          <th>{{ i18n.t('Email') }}</th>
+          <th>{{ i18n.t('Perfil') }}</th>
+          <th>{{ i18n.t('Ativo') }}</th>
+          <th>{{ i18n.t('Ação') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -58,13 +58,13 @@
                 }
               </td>
               <td>{{ data.email }}</td>
-              <td>{{ data.perfil.nomePerfil }}</td>
+              <td>{{ i18n.t(data.perfil.nomePerfil) }}</td>
               <td>
-                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? i18n.t('Ativo') : i18n.t('Inativo') }}</span>
               </td>
               <td>
                 @if (admin || data.perfil.valor === 3) {
-                  <button class="plain" (click)="onStartEdit(data.id)">Editar</button>
+                  <button class="plain" (click)="onStartEdit(data.id)">{{ i18n.t('Editar') }}</button>
                 }
               </td>
             } @else {
@@ -73,23 +73,23 @@
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.email" /></td>
               <td>
                 <nz-select
-                  nzPlaceHolder="Escolha um perfil"
+                  nzPlaceHolder="{{ i18n.t('Escolha um perfil') }}"
                   [(ngModel)]="editCache[data.id].data.perfil.valor"
                   required
                   (ngModelChange)="onPerfilSelecionado($event, data.id)"
                   [nzDisabled]="onDesativarCombobox"
                 >
                   @for (perfil of perfilLista; track perfil) {
-                    <nz-option [nzLabel]="perfil.nomePerfil" [nzValue]="perfil.valor">
-                      {{ perfil.nomePerfil }}
+                    <nz-option [nzLabel]="i18n.t(perfil.nomePerfil)" [nzValue]="perfil.valor">
+                      {{ i18n.t(perfil.nomePerfil) }}
                     </nz-option>
                   }
                 </nz-select>
               </td>
               <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>
-                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">{{ i18n.t('Salvar') }}</button>
+                <button class="plain" (click)="onCancelarEdicao(data.id)">{{ i18n.t('Cancelar') }}</button>
               </td>
             }
           </tr>
@@ -102,11 +102,11 @@
 <nz-dropdown-menu #menuPesquisaPorNome="nzDropdownMenu">
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
-      <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
+      <input type="text" nz-input placeholder="{{ i18n.t('Pesquisar nome') }}" [(ngModel)]="searchValue" />
       <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
-        Pesquisar
+        {{ i18n.t('Pesquisar') }}
       </button>
-      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
+      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">{{ i18n.t('Resetar') }}</button>
     </div>
   </div>
 </nz-dropdown-menu>

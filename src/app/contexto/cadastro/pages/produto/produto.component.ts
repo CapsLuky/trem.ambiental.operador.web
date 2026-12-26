@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
@@ -19,6 +20,7 @@ import { ProdutoService } from './../../services/produto.service';
   standalone: false,
 })
 export class ProdutoComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('rewards');
   private _destroySubscribes$ = new Subject<void>();
   private _uploadImagemModel: UploadImagemModel = { idProduto: 0, file: [] };
   private _arquivoSelecionado = false;
@@ -30,12 +32,13 @@ export class ProdutoComponent implements OnInit, OnDestroy {
   filter = '';
   preview = '';
   photos: Record<number, string> = {};
-  availability(p: IProduto) {
+  stockLabels = { empty: 'Esgotado', low: 'Crítico', available: 'Disponível' };
+  availability(p: IProduto): keyof typeof this.stockLabels {
     return !p.quantidadeEstoque
-      ? 'Esgotado'
+      ? 'empty'
       : p.quantidadeEstoque <= p.quantidadeEstoqueBaixo
-        ? 'Crítico'
-        : 'Disponível';
+        ? 'low'
+        : 'available';
   }
   public produtos: IProduto[] = [];
   public tabelaLoad = false;
@@ -83,7 +86,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
             );
         } else {
           this.produtos = [];
-          this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), result.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -106,7 +109,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
           this.produtoTipoLista = [...resp.payload];
         } else {
           this.produtoTipoLista = [];
-          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), resp.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -116,14 +119,14 @@ export class ProdutoComponent implements OnInit, OnDestroy {
     const file = event.target.files[0];
 
     if (file.size / 1024 / 1024 > 0.1) {
-      this._notificao.warning('Arquivo muito grande', 'O tamanho do arquivo não pode ser maior que 100kb', {
+      this._notificao.warning(this.i18n.t('Arquivo muito grande'), this.i18n.t('O tamanho do arquivo não pode ser maior que 100kb'), {
         nzDuration: 6000,
       });
       return;
     }
 
     if (file['type'] != 'image/jpeg') {
-      this._notificao.warning('Arquivo inválido', 'O arquivo não está no formato jpg', { nzDuration: 6000 });
+      this._notificao.warning(this.i18n.t('Arquivo inválido'), this.i18n.t('O arquivo não está no formato jpg'), { nzDuration: 6000 });
       return;
     }
 
@@ -183,6 +186,8 @@ export class ProdutoComponent implements OnInit, OnDestroy {
   private atualizarProduto(id: number): void {
     const index = this.produtos.findIndex((item) => item.id === id);
     if (
+      this.editCache[id].data.nomeEn === this.produtos[index].nomeEn &&
+      this.editCache[id].data.descricaoEn === this.produtos[index].descricaoEn &&
       this.editCache[id].data.nome === this.produtos[index].nome &&
       this.editCache[id].data.descricao === this.produtos[index].descricao &&
       this.editCache[id].data.valorPontos === this.produtos[index].valorPontos &&
@@ -190,7 +195,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
       this.editCache[id].data.quantidadeEstoque === this.produtos[index].quantidadeEstoque &&
       this.editCache[id].data.quantidadeEstoqueBaixo === this.produtos[index].quantidadeEstoqueBaixo &&
       this.editCache[id].data.ativo === this.produtos[index].ativo &&
-      this.editCache[id].data.tipo.nome === this.produtos[index].tipo.nome
+      this.editCache[id].data.tipo.valor === this.produtos[index].tipo.valor
     ) {
       this.tabelaLoad = false;
       this.editCache[id].edit = false;
@@ -208,6 +213,8 @@ export class ProdutoComponent implements OnInit, OnDestroy {
       this.editCache[id].data.quantidadeEstoque,
       this.editCache[id].data.quantidadeEstoqueBaixo,
     );
+    produto.nomeEn = this.editCache[id].data.nomeEn;
+    produto.descricaoEn = this.editCache[id].data.descricaoEn;
 
     this._produtoService
       .atualizarProduto(produto)
@@ -229,7 +236,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
               result.messages[0].mensagem,
             );
         } else {
-          this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), result.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -239,7 +246,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
       (this._uploadImagemModel.idProduto === 0 || this._uploadImagemModel.file.length === 0) &&
       this._arquivoSelecionado
     ) {
-      this._notificao.warning('Atenção', 'Não foi possível enviar a foto, tente novamente', {
+      this._notificao.warning(this.i18n.t('Atenção'), this.i18n.t('Não foi possível enviar a foto, tente novamente'), {
         nzDuration: 6000,
       });
       return;
@@ -257,7 +264,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
         if (result.success) {
           if (result.payload) this.photos[this._uploadImagemModel.idProduto] = this.preview;
           if (result.payload === false) {
-            this._notificao.error('Atenção', 'Não foi possível enviar a foto.', { nzDuration: 6000 });
+            this._notificao.error(this.i18n.t('Atenção'), this.i18n.t('Não foi possível enviar a foto.'), { nzDuration: 6000 });
           }
 
           if (result.messages.length > 0)
@@ -268,7 +275,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
             );
         } else {
           this.produtos = [];
-          this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
+          this._notificao.error(this.i18n.t('ERRO'), result.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
@@ -292,7 +299,7 @@ export class ProdutoComponent implements OnInit, OnDestroy {
     this.visible = false;
     this.produtos = this.listOfDisplayData.filter(
       (item: IProduto) =>
-        item.nome.toLowerCase().includes(this.searchValue.trim().toLowerCase()) &&
+        this.i18n.display(item.nome, item.nomeEn).toLowerCase().includes(this.searchValue.trim().toLowerCase()) &&
         (!this.filter || this.availability(item) === this.filter),
     );
   }

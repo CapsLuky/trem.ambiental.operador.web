@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { takeUntil, finalize } from 'rxjs/operators';
@@ -18,6 +19,7 @@ import { IProduto } from '../../models/produto/IProduto';
     standalone: false
 })
 export class CadastroProdutoFormComponent implements OnInit, OnDestroy {
+  readonly i18n = useLanguage('rewards');
 
   @Input() visivel = false;
   @Input() produtoTipoLista: IProdutoTipo[] = [];
@@ -75,6 +77,8 @@ export class CadastroProdutoFormComponent implements OnInit, OnDestroy {
       this.cadastroForm.controls.quantidadeEstoqueBaixo.value
       );
 
+    produto.nomeEn = this.produto.nomeEn;
+    produto.descricaoEn = this.produto.descricaoEn;
     this._produtoService.cadastrarProduto(produto)
     .pipe(
       takeUntil(this._destroySubscribes$),
@@ -91,7 +95,7 @@ export class CadastroProdutoFormComponent implements OnInit, OnDestroy {
           this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
       }
       else {
-        this._notificao.error('Erro', result.errors[0].mensagem, {nzDuration: 0} );
+        this._notificao.error(this.i18n.t('Erro'), result.errors[0].mensagem, {nzDuration: 0} );
       }
     });
   }

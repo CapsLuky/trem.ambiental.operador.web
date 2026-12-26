@@ -1,11 +1,11 @@
 <div class="heading">
-  <h1>Pedidos</h1>
+  <h1>{{ i18n.t('Pedidos') }}</h1>
   <div class="row">
-    <button class="outline" aria-label="Exportar pedidos XLSX" (click)="onExportarParaExcel()">
-      Exportar pedidos XLSX
+    <button class="outline" [attr.aria-label]="i18n.t('Exportar pedidos XLSX')" (click)="onExportarParaExcel()">
+      {{ i18n.t('Exportar pedidos XLSX') }}
     </button>
     <button nz-button [nzLoading]="onBtnExpirarPedidosLoad" (click)="onBtnExpirarPedidos()">
-      Expirar pedidos
+      {{ i18n.t('Expirar pedidos') }}
     </button>
   </div>
 </div>
@@ -16,8 +16,8 @@
     }
   </div>
   <div class="row">
-    <label>De <input class="field" type="date" [(ngModel)]="from" (change)="range()" /></label>
-    <label>Até <input class="field" type="date" [(ngModel)]="to" (change)="range()" /></label>
+    <label>{{ i18n.t('De') }} <input class="field" type="date" [(ngModel)]="from" (change)="range()" /></label>
+    <label>{{ i18n.t('Até') }} <input class="field" type="date" [(ngModel)]="to" (change)="range()" /></label>
   </div>
 </div>
 <section>
@@ -35,66 +35,66 @@
       <thead>
         <tr>
           <th nzWidth="90px">
-            Código
+            {{ i18n.t('Código') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar id"
+              [attr.aria-label]="i18n.t('Filtrar id')"
               (input)="table.change('id', $any($event.target).value)"
             />
           </th>
           <th nzWidth="150px">
-            Nome
+            {{ i18n.t('Nome') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar nome"
+              [attr.aria-label]="i18n.t('Filtrar nome')"
               (input)="table.change('nome', $any($event.target).value)"
             />
           </th>
           <th nzWidth="238px">
-            Email
+            {{ i18n.t('Email') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar email"
+              [attr.aria-label]="i18n.t('Filtrar email')"
               (input)="table.change('email', $any($event.target).value)"
             />
           </th>
           <th nzWidth="120px">
-            Status
+            {{ i18n.t('Status') }}
             <input
               nz-input
               type="search"
-              aria-label="Filtrar status"
+              [attr.aria-label]="i18n.t('Filtrar status')"
               (input)="table.change('status', $any($event.target).value)"
             />
           </th>
-          <th nzWidth="95px">Valor total</th>
+          <th nzWidth="95px">{{ i18n.t('Valor total') }}</th>
           <th>
-            Validade
+            {{ i18n.t('Validade') }}
             <input
               nz-input
               type="date"
-              aria-label="Filtrar validade"
+              [attr.aria-label]="i18n.t('Filtrar validade')"
               (change)="table.date('validade', $any($event.target).value)"
             />
           </th>
           <th>
-            Data pedido
+            {{ i18n.t('Data pedido') }}
             <input
               nz-input
               type="date"
-              aria-label="Filtrar dataPedido"
+              [attr.aria-label]="i18n.t('Filtrar dataPedido')"
               (change)="table.date('dataPedido', $any($event.target).value)"
             />
           </th>
           <th>
-            Data fechamento
+            {{ i18n.t('Data fechamento') }}
             <input
               nz-input
               type="date"
-              aria-label="Filtrar dataFechamento"
+              [attr.aria-label]="i18n.t('Filtrar dataFechamento')"
               (change)="table.date('dataFechamento', $any($event.target).value)"
             />
           </th>
@@ -109,21 +109,21 @@
             <td>{{ data.nome }}</td>
             <td>{{ data.email }}</td>
             <td>
-              <span class="chip" [class.warn]="data.status !== 'Entregue'">{{ data.status }}</span>
+              <span class="chip" [class.warn]="data.pedidoStatus !== 3">{{ data.status }}</span>
             </td>
-            <td>{{ data.valorTotal }}</td>
+            <td>{{ i18n.number(data.valorTotal) }}</td>
             <td>
-              {{ data.validade }}
+              {{ i18n.date(data.validade) }}
               @if (urgent.has(data.id)) {
-                <span class="chip warn">Verificar prazo</span>
+                <span class="chip warn">{{ i18n.t('Verificar prazo') }}</span>
               }
             </td>
-            <td>{{ data.dataPedido }}</td>
-            <td>{{ data.dataFechamento }}</td>
+            <td>{{ i18n.date(data.dataPedido, 'dd/MM/yyyy HH:mm') }}</td>
+            <td>{{ i18n.date(data.dataFechamento, 'dd/MM/yyyy HH:mm') }}</td>
           </tr>
         }
       </tbody>
     </nz-table>
-    <ng-template #total let-count>{{ count }} registros</ng-template>
+    <ng-template #total let-count>{{ i18n.records(count) }}</ng-template>
   </article>
 </section>

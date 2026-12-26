@@ -3,31 +3,32 @@
     <img src="assets/clara.svg" alt="Trem Ambiental" width="196" />
     @for (l of links; track l[2]) {
       @if (l[0]) {
-        <small>{{ l[0] }}</small>
+        <small>{{ i18n.t(l[0]) }}</small>
       }
       <a
         [routerLink]="l[2]"
         routerLinkActive="selected"
-        [attr.aria-label]="l[1]"
-        [title]="l[1]"
+        [attr.aria-label]="i18n.t(l[1])"
+        [title]="i18n.t(l[1])"
         (click)="collapsed = window.innerWidth < 940"
-        ><i [attr.data-icon]="l[3]"></i><span>{{ l[1] }}</span></a
+        ><i [attr.data-icon]="l[3]"></i><span>{{ i18n.t(l[1]) }}</span></a
       >
     }
   </nav>
   <div class="workspace">
     <header>
-      <button class="plain" aria-label="Alternar menu" [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
+      <button class="plain" [attr.aria-label]="i18n.t('Alternar menu')" [attr.aria-expanded]="!collapsed" (click)="collapsed = !collapsed">
         <i data-icon="Menu"></i>
       </button>
       <span class="crumb"
-        >Gestão　/　<b>{{ label }}</b></span
+        >{{ i18n.t('Gestão /') }}　<b>{{ i18n.t(label) }}</b></span
       ><span class="grow"></span>
-      <a routerLink="/pesagem/coleta" class="action">+ Nova pesagem</a>
+      <a routerLink="/pesagem/coleta" class="action">{{ i18n.t('+ Nova pesagem') }}</a>
       <div class="identity">
-        {{ user.nome }}<br /><span>{{ role === 1 ? 'Administrador' : 'Operador' }}</span>
+        {{ user.nome }}<br /><span>{{ role === 1 ? i18n.t('Administrador') : i18n.t('Operador') }}</span>
       </div>
-      <button class="plain" (click)="exit()" aria-label="Sair"><i data-icon="LogOut"></i></button>
+      <ta-language />
+      <button class="plain" (click)="exit()" [attr.aria-label]="i18n.t('Sair')"><i data-icon="LogOut"></i></button>
     </header>
     <main class="wrap"><router-outlet /></main>
   </div>

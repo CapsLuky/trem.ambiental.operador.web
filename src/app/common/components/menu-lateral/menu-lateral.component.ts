@@ -1,3 +1,4 @@
+import { useLanguage } from 'src/app/language';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { MenuModel } from 'src/app/contexto/inicio/model/menu.model';
@@ -11,6 +12,7 @@ import { MenuLateralService } from 'src/app/contexto/inicio/services/menu-latera
     standalone: false
 })
 export class MenuLateralComponent implements OnInit {
+  readonly i18n = useLanguage('common');
 
   public links: MenuModel[];
   isCollapsed = false;

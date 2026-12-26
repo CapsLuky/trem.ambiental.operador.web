@@ -1,22 +1,22 @@
 <section>
   <article>
     <div>
-      <h1>Catálogo e estoque</h1>
+      <h1>{{ i18n.t('Catálogo e estoque') }}</h1>
       <input
         class="field"
-        aria-label="Pesquisar produto"
-        placeholder="Pesquisar produto"
+        [attr.aria-label]="i18n.t('Pesquisar produto')"
+        placeholder="{{ i18n.t('Pesquisar produto') }}"
         [(ngModel)]="searchValue"
         (ngModelChange)="onPesquisarPorNome()"
       />
-      <select class="field" aria-label="Disponibilidade" [(ngModel)]="filter" (change)="onPesquisarPorNome()">
-        <option value="">Todos</option>
-        <option>Disponível</option>
-        <option>Crítico</option>
-        <option>Esgotado</option>
+      <select class="field" [attr.aria-label]="i18n.t('Disponibilidade')" [(ngModel)]="filter" (change)="onPesquisarPorNome()">
+        <option value="">{{ i18n.t('Todos') }}</option>
+        <option value="available">{{ i18n.t('Disponível') }}</option>
+        <option value="low">{{ i18n.t('Crítico') }}</option>
+        <option value="empty">{{ i18n.t('Esgotado') }}</option>
       </select>
       <button nz-button nzType="primary" [nzLoading]="onBtnAdicionarLoad" (click)="onBtnAdicionar()">
-        Adicionar
+        {{ i18n.t('Adicionar') }}
       </button>
     </div>
   </article>
@@ -33,9 +33,9 @@
     >
       <thead>
         <tr>
-          <th nzWidth="55px">Id</th>
+          <th nzWidth="55px">{{ i18n.t('Id') }}</th>
           <th nzWidth="145px" nzCustomFilter>
-            Nome
+            {{ i18n.t('Nome') }}
             <nz-filter-trigger
               [(nzVisible)]="visible"
               [nzActive]="searchValue.length > 0"
@@ -44,15 +44,15 @@
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
-          <th nzWidth="145px">Descrição</th>
-          <th nzWidth="75px">Pontos</th>
-          <th>Dias</th>
-          <th>Tipo</th>
-          <th>Estoque</th>
-          <th>Mínimo</th>
-          <th>Foto</th>
-          <th nzWidth="95px">Ativo</th>
-          <th>Ação</th>
+          <th nzWidth="145px">{{ i18n.t('Descrição') }}</th>
+          <th nzWidth="75px">{{ i18n.t('Pontos') }}</th>
+          <th>{{ i18n.t('Dias') }}</th>
+          <th>{{ i18n.t('Tipo') }}</th>
+          <th>{{ i18n.t('Estoque') }}</th>
+          <th>{{ i18n.t('Mínimo') }}</th>
+          <th>{{ i18n.t('Foto') }}</th>
+          <th nzWidth="95px">{{ i18n.t('Ativo') }}</th>
+          <th>{{ i18n.t('Ação') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -60,17 +60,17 @@
           <tr>
             @if (!editCache[data.id].edit) {
               <td>{{ data.id }}</td>
-              <td>{{ data.nome }}</td>
-              <td>{{ data.descricao }}</td>
-              <td>{{ data.valorPontos }}</td>
+              <td>{{ i18n.display(data.nome, data.nomeEn) }}</td>
+              <td>{{ i18n.display(data.descricao, data.descricaoEn) }}</td>
+              <td>{{ i18n.number(data.valorPontos) }}</td>
               <td>{{ data.validade }}</td>
-              <td>{{ data.tipo.nome }}</td>
+              <td>{{ i18n.t(data.tipo.nome) }}</td>
               <td>
                 <span class="chip" [class.warn]="data.quantidadeEstoque <= data.quantidadeEstoqueBaixo"
-                  >{{ data.quantidadeEstoque }} · {{ availability(data) }}</span
+                  >{{ i18n.number(data.quantidadeEstoque) }} · {{ i18n.t(stockLabels[availability(data)]) }}</span
                 >
               </td>
-              <td>{{ data.quantidadeEstoqueBaixo }}</td>
+              <td>{{ i18n.number(data.quantidadeEstoqueBaixo) }}</td>
               <td>
                 <img
                   class="thumb"
@@ -80,13 +80,15 @@
                 />
               </td>
               <td>
-                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? i18n.t('Ativo') : i18n.t('Inativo') }}</span>
               </td>
-              <td><button class="plain" (click)="onStartEdit(data.id)">Editar</button></td>
+              <td><button class="plain" (click)="onStartEdit(data.id)">{{ i18n.t('Editar') }}</button></td>
             } @else {
               <td><input type="text" nz-input disabled [(ngModel)]="editCache[data.id].data.id" /></td>
-              <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.nome" /></td>
-              <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.descricao" /></td>
+              <td><input type="text" nz-input [attr.aria-label]="i18n.t('Nome em português')" [(ngModel)]="editCache[data.id].data.nome" />
+                <input nz-input [attr.aria-label]="i18n.t('Nome em inglês (opcional)')" [placeholder]="i18n.t('Nome em inglês (opcional)')" [(ngModel)]="editCache[data.id].data.nomeEn" /></td>
+              <td><input type="text" nz-input [attr.aria-label]="i18n.t('Descrição em português')" [(ngModel)]="editCache[data.id].data.descricao" />
+                <input nz-input [attr.aria-label]="i18n.t('Descrição em inglês (opcional)')" [placeholder]="i18n.t('Descrição em inglês (opcional)')" [(ngModel)]="editCache[data.id].data.descricaoEn" /></td>
               <td>
                 <nz-input-number
                   [nzMin]="0"
@@ -103,15 +105,15 @@
               </td>
               <td>
                 <nz-select
-                  nzPlaceHolder="Escolha o tipo"
+                  nzPlaceHolder="{{ i18n.t('Escolha o tipo') }}"
                   [(ngModel)]="editCache[data.id].data.tipo.valor"
                   required
                   (ngModelChange)="onTipoSelecionado($event, data.id)"
                   [nzDisabled]="onDesativarCombobox"
                 >
                   @for (tipo of produtoTipoLista; track tipo) {
-                    <nz-option [nzLabel]="tipo.nome" [nzValue]="tipo.valor">
-                      {{ tipo.nome }}
+                    <nz-option [nzLabel]="i18n.t(tipo.nome)" [nzValue]="tipo.valor">
+                      {{ i18n.t(tipo.nome) }}
                     </nz-option>
                   }
                 </nz-select>
@@ -140,12 +142,12 @@
                   #fileInput
                 />
                 @if (preview) {
-                  <img [src]="preview" alt="Prévia" class="thumb" />
+                  <img [src]="preview" alt="{{ i18n.t('Prévia') }}" class="thumb" />
                 }
                 <button
                   nz-button
                   [nzLoading]="onBtnUploadLoad"
-                  aria-label="Enviar foto"
+                  [attr.aria-label]="i18n.t('Enviar foto')"
                   (click)="fileInput.click()"
                 >
                   <i nz-icon nzType="upload"></i>
@@ -153,8 +155,8 @@
               </td>
               <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>&nbsp;
-                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">{{ i18n.t('Salvar') }}</button>&nbsp;
+                <button class="plain" (click)="onCancelarEdicao(data.id)">{{ i18n.t('Cancelar') }}</button>
               </td>
             }
           </tr>
@@ -167,11 +169,11 @@
 <nz-dropdown-menu #menuPesquisaPorNome="nzDropdownMenu">
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
-      <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
+      <input type="text" nz-input placeholder="{{ i18n.t('Pesquisar nome') }}" [(ngModel)]="searchValue" />
       <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
-        Pesquisar
+        {{ i18n.t('Pesquisar') }}
       </button>
-      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
+      <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">{{ i18n.t('Resetar') }}</button>
     </div>
   </div>
 </nz-dropdown-menu>
