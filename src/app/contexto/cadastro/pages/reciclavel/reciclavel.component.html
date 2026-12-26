@@ -1,27 +1,35 @@
 <section>
   <article>
     <div>
-      <span>Cadastrar reciclável</span>
-      <button nz-button nzType="default" (click)="onBtnAdicionar()">Adicionar</button>
+      <h1>Materiais recicláveis</h1>
+      <button nz-button nzType="primary" (click)="onBtnAdicionar()">Adicionar</button>
     </div>
   </article>
 
   <article>
-    <nz-table #editRowTable
+    <nz-table
+      [nzScroll]="{ x: '850px' }"
+      #editRowTable
       nzBordered
       [nzData]="reciclavelLista"
       nzTableLayout="fixed"
       [nzLoading]="tabelaLoad"
-      [nzLoadingDelay]="200">
+      [nzLoadingDelay]="200"
+    >
       <thead>
         <tr>
           <th>Id</th>
-          <th nzCustomFilter>Nome
-            <nz-filter-trigger [(nzVisible)]="visible" [nzActive]="searchValue.length > 0" [nzDropdownMenu]="menuPesquisaPorNome">
+          <th nzCustomFilter>
+            Nome
+            <nz-filter-trigger
+              [(nzVisible)]="visible"
+              [nzActive]="searchValue.length > 0"
+              [nzDropdownMenu]="menuPesquisaPorNome"
+            >
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
-          <th>Pontos por kilo</th>
+          <th>Pontos por kg</th>
           <th>Eficiência energética</th>
           <th>Ativo</th>
           <th>Ação</th>
@@ -35,17 +43,33 @@
               <td>{{ data.nome }}</td>
               <td>{{ data.ponto }}</td>
               <td>{{ data.eficienciaEnergetica }}</td>
-              <td><label nzDisabled nz-checkbox [(ngModel)]="data.ativo"></label></td>
-              <td><a (click)="startEdit(data.id)">Editar</a></td>
+              <td>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+              </td>
+              <td><button class="plain" (click)="startEdit(data.id)">Editar</button></td>
             } @else {
               <td><input type="text" nz-input disabled [(ngModel)]="editCache[data.id].data.id" /></td>
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.nome" /></td>
-              <td><input type="number" nzOverlayClassName="numeric-input" nz-input [(ngModel)]="editCache[data.id].data.ponto" /></td>
-              <td><input type="number" nzOverlayClassName="numeric-input" nz-input [(ngModel)]="editCache[data.id].data.eficienciaEnergetica" /></td>
-              <td> <label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <a (click)="onSalvarEdicao(data.id)" class="save">Salvar</a>
-                <a (click)="onCancelarEdicao(data.id)">Cancelar</a>
+                <input
+                  type="number"
+                  nzOverlayClassName="numeric-input"
+                  nz-input
+                  [(ngModel)]="editCache[data.id].data.ponto"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  nzOverlayClassName="numeric-input"
+                  nz-input
+                  [(ngModel)]="editCache[data.id].data.eficienciaEnergetica"
+                />
+              </td>
+              <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
+              <td>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>
+                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
               </td>
             }
           </tr>
@@ -59,14 +83,17 @@
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
       <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
-      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">Pesquisar</button>
+      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
+        Pesquisar
+      </button>
       <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
     </div>
   </div>
 </nz-dropdown-menu>
 
-<component-cadastro-reciclavel-form [visivel]=mostrarFormularioAdicionarReciclavel
+<component-cadastro-reciclavel-form
+  [visivel]="mostrarFormularioAdicionarReciclavel"
   (visivelEvent)="onBtnAdicionar()"
-  (atualizarTabelaEvent)="buscarReciclavelLista()">
-
+  (atualizarTabelaEvent)="buscarReciclavelLista()"
+>
 </component-cadastro-reciclavel-form>

@@ -12,21 +12,31 @@ import { IProduto } from './../../models/produto/IProduto';
 import { ProdutoService } from './../../services/produto.service';
 
 @Component({
-    selector: 'app-produto',
-    templateUrl: './produto.component.html',
-    styleUrls: ['./produto.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-produto',
+  templateUrl: './produto.component.html',
+  styleUrls: ['./produto.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ProdutoComponent implements OnInit, OnDestroy {
   private _destroySubscribes$ = new Subject<void>();
-  private _uploadImagemModel: UploadImagemModel = {idProduto: 0, file:[]};
+  private _uploadImagemModel: UploadImagemModel = { idProduto: 0, file: [] };
   private _arquivoSelecionado = false;
 
   public editCache: { [key: string]: { edit: boolean; data: IProduto } } = {};
   public onBtnAdicionarLoad = false;
   public mostrarFormularioAdicionarProduto = false;
   public produtoTipoLista: IProdutoTipo[] = [];
+  filter = '';
+  preview = '';
+  photos: Record<number, string> = {};
+  availability(p: IProduto) {
+    return !p.quantidadeEstoque
+      ? 'Esgotado'
+      : p.quantidadeEstoque <= p.quantidadeEstoqueBaixo
+        ? 'Crítico'
+        : 'Disponível';
+  }
   public produtos: IProduto[] = [];
   public tabelaLoad = false;
   public visible = false;
@@ -35,8 +45,10 @@ export class ProdutoComponent implements OnInit, OnDestroy {
   public listOfDisplayData: IProduto[] = [];
   public onBtnUploadLoad = false;
 
-  constructor(private readonly _produtoService: ProdutoService,
-    private readonly _notificao: NzNotificationService) { }
+  constructor(
+    private readonly _produtoService: ProdutoService,
+    private readonly _notificao: NzNotificationService,
+  ) {}
 
   ngOnInit(): void {
     this.onBuscarProtudos();
@@ -50,72 +62,75 @@ export class ProdutoComponent implements OnInit, OnDestroy {
   onBuscarProtudos() {
     this.tabelaLoad = true;
 
-    this._produtoService.buscarProdutoLista()
+    this._produtoService
+      .buscarProdutoLista()
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.tabelaLoad = false;
-        })
+        }),
       )
-      .subscribe(
-        result => {
-          if (result.success) {
-            this.produtos = [...result.payload];
-            this.listOfDisplayData = [...result.payload];
-            this.updateEditCache();
-            if (result.messages.length > 0)
-              this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
-          }
-          else {
-            this.produtos = [];
-            this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
-          }
+      .subscribe((result) => {
+        if (result.success) {
+          this.produtos = [...result.payload];
+          this.listOfDisplayData = [...result.payload];
+          this.updateEditCache();
+          if (result.messages.length > 0)
+            this._notificao.create(
+              result.messages[0].tipo,
+              result.messages[0].titulo,
+              result.messages[0].mensagem,
+            );
+        } else {
+          this.produtos = [];
+          this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
         }
-      );
+      });
   }
 
   buscarProdutoTipoLista() {
-
     this.onBtnAdicionarLoad = true;
     this.onDesativarCombobox = true;
 
-    this._produtoService.buscarProdutoTipoLista()
+    this._produtoService
+      .buscarProdutoTipoLista()
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.onDesativarCombobox = false;
           this.onBtnAdicionarLoad = false;
-        })
+        }),
       )
-      .subscribe(
-        resp => {
-          if (resp.success) {
-            this.produtoTipoLista = [...resp.payload];
-          }
-          else {
-            this.produtoTipoLista = [];
-            this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
-          }
+      .subscribe((resp) => {
+        if (resp.success) {
+          this.produtoTipoLista = [...resp.payload];
+        } else {
+          this.produtoTipoLista = [];
+          this._notificao.error('ERRO', resp.errors[0].mensagem, { nzDuration: 0 });
         }
-      );
+      });
   }
 
   //#region Edição dos dados
   onFileChanged(event: any, idProduto: number) {
-
     const file = event.target.files[0];
 
-    if((file.size / 1024 / 1024) > 0.100) {
-      this._notificao.warning('Arquivo muito grande', 'O tamanho do arquivo não pode ser maior que 100kb', { nzDuration: 6000 });
+    if (file.size / 1024 / 1024 > 0.1) {
+      this._notificao.warning('Arquivo muito grande', 'O tamanho do arquivo não pode ser maior que 100kb', {
+        nzDuration: 6000,
+      });
       return;
     }
 
-    if(file['type'] != 'image/jpeg'){
+    if (file['type'] != 'image/jpeg') {
       this._notificao.warning('Arquivo inválido', 'O arquivo não está no formato jpg', { nzDuration: 6000 });
       return;
     }
 
     this._arquivoSelecionado = true;
+    const preview = new FileReader();
+    preview.onload = () => (this.preview = String(preview.result));
+    preview.readAsDataURL(file);
     const reader = new FileReader();
     const fileByteArray: number[] = [];
 
@@ -131,48 +146,52 @@ export class ProdutoComponent implements OnInit, OnDestroy {
           fileByteArray.push(a);
         }
 
-        this._uploadImagemModel = {idProduto: 0, file:[]};
+        this._uploadImagemModel = { idProduto: 0, file: [] };
         this._uploadImagemModel = new UploadImagemModel(idProduto, fileByteArray);
         this.onBtnUploadLoad = false;
       }
-    }
+    };
   }
 
   onTipoSelecionado(idValorPerfil: number, id: number) {
-    const tipoSelecionado = this.produtoTipoLista.find(perfil => perfil.valor === idValorPerfil);
-    this.editCache[id].data.tipo = tipoSelecionado === undefined ? { ...{ valor: 0, nome: '' } } : { ...tipoSelecionado };
+    const tipoSelecionado = this.produtoTipoLista.find((perfil) => perfil.valor === idValorPerfil);
+    this.editCache[id].data.tipo =
+      tipoSelecionado === undefined ? { ...{ valor: 0, nome: '' } } : { ...tipoSelecionado };
   }
 
   onStartEdit(id: number): void {
+    if (Object.values(this.editCache).some((row) => row.edit)) return;
+    this.preview = '';
     this.editCache[id].edit = true;
     this._arquivoSelecionado = false;
   }
 
   onCancelarEdicao(id: number): void {
-    const index = this.produtos.findIndex(item => item.id === id);
+    const index = this.produtos.findIndex((item) => item.id === id);
     this.editCache[id] = {
       data: { ...this.produtos[index] },
-      edit: false
+      edit: false,
     };
   }
 
   onSalvarEdicao(id: number): void {
     this.tabelaLoad = true;
     this.atualizarProduto(id);
-    this.atualizarFoto();
+    if (this._arquivoSelecionado) this.atualizarFoto();
   }
 
   private atualizarProduto(id: number): void {
-    const index = this.produtos.findIndex(item => item.id === id);
-    if (this.editCache[id].data.nome === this.produtos[index].nome &&
+    const index = this.produtos.findIndex((item) => item.id === id);
+    if (
+      this.editCache[id].data.nome === this.produtos[index].nome &&
       this.editCache[id].data.descricao === this.produtos[index].descricao &&
       this.editCache[id].data.valorPontos === this.produtos[index].valorPontos &&
       this.editCache[id].data.validade === this.produtos[index].validade &&
       this.editCache[id].data.quantidadeEstoque === this.produtos[index].quantidadeEstoque &&
       this.editCache[id].data.quantidadeEstoqueBaixo === this.produtos[index].quantidadeEstoqueBaixo &&
       this.editCache[id].data.ativo === this.produtos[index].ativo &&
-      this.editCache[id].data.tipo.nome === this.produtos[index].tipo.nome) {
-
+      this.editCache[id].data.tipo.nome === this.produtos[index].tipo.nome
+    ) {
       this.tabelaLoad = false;
       this.editCache[id].edit = false;
       return;
@@ -187,66 +206,78 @@ export class ProdutoComponent implements OnInit, OnDestroy {
       this.editCache[id].data.validade,
       this.editCache[id].data.tipo.valor,
       this.editCache[id].data.quantidadeEstoque,
-      this.editCache[id].data.quantidadeEstoqueBaixo
+      this.editCache[id].data.quantidadeEstoqueBaixo,
     );
 
-    this._produtoService.atualizarProduto(produto)
+    this._produtoService
+      .atualizarProduto(produto)
       .pipe(
         takeUntil(this._destroySubscribes$),
         finalize(() => {
           this.tabelaLoad = false;
           this.editCache[id].edit = false;
-        })
+        }),
       )
-      .subscribe(result => {
+      .subscribe((result) => {
         if (result.success) {
-          const index = this.produtos.findIndex(item => item.id === id);
+          const index = this.produtos.findIndex((item) => item.id === id);
           Object.assign(this.produtos[index], this.editCache[id].data);
           if (result.messages.length > 0)
-            this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
+            this._notificao.create(
+              result.messages[0].tipo,
+              result.messages[0].titulo,
+              result.messages[0].mensagem,
+            );
         } else {
           this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
         }
       });
   }
 
-  private atualizarFoto(){
-
-    if ((this._uploadImagemModel.idProduto === 0 || this._uploadImagemModel.file.length === 0) && this._arquivoSelecionado) {
-      this._notificao.warning('Atenção', 'Não foi possível enviar a foto, tente novamente', { nzDuration: 6000 });
+  private atualizarFoto() {
+    if (
+      (this._uploadImagemModel.idProduto === 0 || this._uploadImagemModel.file.length === 0) &&
+      this._arquivoSelecionado
+    ) {
+      this._notificao.warning('Atenção', 'Não foi possível enviar a foto, tente novamente', {
+        nzDuration: 6000,
+      });
       return;
     }
 
-    this._produtoService.uploadFoto(this._uploadImagemModel)
-    .pipe(
-      takeUntil(this._destroySubscribes$),
-      finalize(() => {
-        this.onBtnUploadLoad = false;
-      })
-    ).subscribe(
-      result => {
+    this._produtoService
+      .uploadFoto(this._uploadImagemModel)
+      .pipe(
+        takeUntil(this._destroySubscribes$),
+        finalize(() => {
+          this.onBtnUploadLoad = false;
+        }),
+      )
+      .subscribe((result) => {
         if (result.success) {
-
+          if (result.payload) this.photos[this._uploadImagemModel.idProduto] = this.preview;
           if (result.payload === false) {
             this._notificao.error('Atenção', 'Não foi possível enviar a foto.', { nzDuration: 6000 });
           }
 
           if (result.messages.length > 0)
-            this._notificao.create(result.messages[0].tipo, result.messages[0].titulo, result.messages[0].mensagem);
-        }
-        else {
+            this._notificao.create(
+              result.messages[0].tipo,
+              result.messages[0].titulo,
+              result.messages[0].mensagem,
+            );
+        } else {
           this.produtos = [];
           this._notificao.error('ERRO', result.errors[0].mensagem, { nzDuration: 0 });
         }
-      }
-    );
+      });
   }
 
   private updateEditCache(): void {
-    this.produtos.forEach(item => {
+    this.produtos.forEach((item) => {
       this.editCache[item.id] = {
         edit: false,
-        data: { ...item }
+        data: { ...item },
       };
     });
   }
@@ -259,12 +290,15 @@ export class ProdutoComponent implements OnInit, OnDestroy {
 
   onPesquisarPorNome(): void {
     this.visible = false;
-    this.produtos = this.listOfDisplayData.filter((item: IProduto) => item.nome.indexOf(this.searchValue) !== -1);
+    this.produtos = this.listOfDisplayData.filter(
+      (item: IProduto) =>
+        item.nome.toLowerCase().includes(this.searchValue.trim().toLowerCase()) &&
+        (!this.filter || this.availability(item) === this.filter),
+    );
   }
 
   ngOnDestroy() {
     this._destroySubscribes$.next();
     this._destroySubscribes$.complete();
   }
-
 }

@@ -1,4 +1,4 @@
-<section>
+<h1>Histórico de pesagens</h1><section>
   <article>
 
   </article>
@@ -6,7 +6,7 @@
 
     <button nz-button (click)="onExportarParaExcel()">Exportar XLSX</button>
     <nz-table #dt [nzData]="table.rows" [nzLoading]="tabelaLoad" [nzPageSize]="20" [nzShowTotal]="total"
-      nzShowSizeChanger [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'900px'}">
+      [nzShowSizeChanger]="false" [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'1100px'}">
       <thead>
         <tr>
           <th>Id</th>
@@ -49,9 +49,9 @@
             <td>{{ data.peso }}</td>
             <td>{{ data.ponto }}</td>
             <td>{{ data.dataLancamento}}</td>
-            <td><label nzDisabled nz-checkbox [(ngModel)]="data.cancelado"></label></td>
+            <td><span class="chip" [class.warn]="data.cancelado">{{data.cancelado?'Sim':'Não'}}</span></td>
             @if (adminLogado) {
-              <td><a (click)="onBtnCancelarLancamento(data.id)">Cancelar Lançamento</a></td>
+              <td><button class="plain error" [disabled]="data.cancelado" (click)="onBtnCancelarLancamento(data.id)">Cancelar</button></td>
             }
           </tr>
         }

@@ -1,75 +1,92 @@
-<div class="main">
+<main class="login">
+  <aside>
+    <img width="232" src="assets/clara.svg" alt="Trem Ambiental" />
+    <h1>Recicle hoje.<br /><em>Meça o impacto.</em></h1>
+    <p>Registre coletas, acompanhe metas e entregue recompensas em um só lugar.</p>
+  </aside>
+  <section>
+    <small>Portal de gestão</small>
+    <h2>Boas-vindas</h2>
+    <p>Entre com sua conta para continuar.</p>
+    <form #loginForm="ngForm" [nzLayout]="'vertical'" nz-form (keyup.enter)="onKeyupLogarComEnter()">
+      <nz-form-item>
+        <nz-form-label>Informe seu e-mail</nz-form-label>
+        <nz-form-control nzErrorTip="Entre com seu e-mail" nzHasFeedback>
+          <nz-input-wrapper>
+            <i nzInputPrefix nz-icon nzType="mail"></i>
+            <input
+              nz-input
+              id="login-inputTextNome"
+              required
+              name="email"
+              aria-label="E-mail"
+              autocomplete="username"
+              #login="ngModel"
+              email
+              placeholder="exemplo@email.com"
+              [(ngModel)]="usuario.email"
+            />
+          </nz-input-wrapper>
+        </nz-form-control>
+      </nz-form-item>
 
-  <figure>
-    <img title="Trem Ambiental" src="../../../../../assets/img/TrenLogo02.jpg" width="200px" >
-  </figure>
+      <nz-form-item>
+        <nz-form-label>Senha</nz-form-label>
+        <nz-form-control nzErrorTip="Digite sua senha" nzHasFeedback>
+          <nz-input-wrapper>
+            <i nzInputPrefix nz-icon nzType="lock"></i>
+            <input
+              nz-input
+              id="login-inputTextSenha"
+              name="senha"
+              aria-label="Senha"
+              autocomplete="current-password"
+              #senha="ngModel"
+              [type]="passwordVisible ? 'text' : 'password'"
+              [(ngModel)]="usuario.senha"
+              placeholder="Digite sua senha"
+              required
+              pattern="[\s\S]{2,}"
+            />
+            <button
+              type="button"
+              class="plain"
+              aria-label="Exibir ou ocultar senha"
+              nzInputSuffix
+              nz-icon
+              [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"
+              (click)="passwordVisible = !passwordVisible"
+            ></button>
+          </nz-input-wrapper>
+        </nz-form-control>
+      </nz-form-item>
 
-  <!-- <header align="center" >Faça o login</header> -->
+      <nz-form-item>
+        <nz-form-control>
+          <button
+            nz-button
+            id="login-buttonLogar"
+            class="login-form-button"
+            [nzType]="'primary'"
+            type="button"
+            nzSize="large"
+            [nzLoading]="processando"
+            [disabled]="loginFormInvalido && loginForm.invalid"
+            (click)="onClickLogar()"
+          >
+            Entrar
+          </button>
 
-  <i antIcon type="ant-cloud" theme="outline"></i>
+          <span>{{ mensagemError }}</span>
 
-  <form #loginForm="ngForm" [nzLayout]="'vertical'" nz-form (keyup.enter)="onKeyupLogarComEnter()">
-
-
-    <nz-form-item>
-      <nz-form-label >Informe seu e-mail</nz-form-label>
-      <nz-form-control nzErrorTip="Entre com seu e-mail" nzHasFeedback>
-        <nz-input-wrapper>
-          <i nzInputPrefix nz-icon nzType="mail"></i>
-          <input nz-input
-            id="login-inputTextNome"
-            required
-            name="email"
-            #login="ngModel"
-            email
-            placeholder="exemplo@email.com"
-            [(ngModel)]="usuario.email" />
-
-        </nz-input-wrapper>
-      </nz-form-control>
-    </nz-form-item>
-
-    <nz-form-item>
-      <nz-form-label >Senha</nz-form-label>
-      <nz-form-control nzErrorTip="Digite sua senha" nzHasFeedback>
-        <nz-input-wrapper>
-          <i nzInputPrefix nz-icon nzType="lock"></i>
-          <input nz-input
-            id="login-inputTextSenha"
-            name="senha"
-            #senha="ngModel"
-            [type]="passwordVisible ? 'text' : 'password'"
-            [(ngModel)]="usuario.senha"
-            placeholder="Digite sua senha"
-            required
-            pattern="[\s\S]{2,}" />
-          <i nzInputSuffix nz-icon [nzType]="passwordVisible ? 'eye-invisible' : 'eye'" (click)="passwordVisible = !passwordVisible"></i>
-        </nz-input-wrapper>
-      </nz-form-control>
-    </nz-form-item>
-
-    <nz-form-item>
-      <nz-form-control>
-        <button nz-button
-        id="login-buttonLogar"
-        class="login-form-button"
-        [nzType]="'primary'"
-        type="button"
-        nzSize="large"
-        [nzLoading]="processando"
-        [disabled]="loginFormInvalido && loginForm.invalid"
-        (click)="onClickLogar()">ENTRAR
-      </button>
-
-      <span>{{mensagemError}}</span>
-
-      <!-- <a>Cadastre-se agora!</a> -->
-      <a class="login-form-forgot" (click)="onClickIrParaEsqueceuSenha()">Esqueceu a senha?</a>
-        <!-- <label nz-checkbox >
+          <button type="button" class="plain" (click)="onClickIrParaEsqueceuSenha()">
+            Esqueceu a senha?
+          </button>
+          <!-- <label nz-checkbox >
           <span>Lembrar</span>
         </label> -->
-
-      </nz-form-control>
-    </nz-form-item>
-  </form>
-</div>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </section>
+</main>

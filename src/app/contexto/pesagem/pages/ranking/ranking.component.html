@@ -1,30 +1,48 @@
+<h1>Ranking de participantes</h1>
 <section>
   <article></article>
   <article>
-
-    <nz-table #dt [nzData]="table.rows" [nzLoading]="tabelaLoad" [nzPageSize]="20" [nzShowTotal]="total"
-      nzShowSizeChanger [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'900px'}">
+    <nz-table
+      #dt
+      [nzData]="table.rows"
+      [nzLoading]="tabelaLoad"
+      [nzPageSize]="20"
+      [nzShowTotal]="total"
+      [nzShowSizeChanger]="false"
+      [nzPageSizeOptions]="[10, 20, 25, 50]"
+      [nzScroll]="{ x: '900px' }"
+    >
       <thead>
         <tr>
-          <th>Id
-            <input nz-input type="search" aria-label="Filtrar idUsuario" (input)="table.change('idUsuario', $any($event.target).value)" >
+          <th>
+            Id
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar idUsuario"
+              (input)="table.change('idUsuario', $any($event.target).value)"
+            />
           </th>
           <th>
             Cliente
-            <input nz-input type="search" aria-label="Filtrar nomeUsuario" (input)="table.change('nomeUsuario', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar nomeUsuario"
+              (input)="table.change('nomeUsuario', $any($event.target).value)"
+            />
           </th>
           <th>
             Email
-            <input nz-input type="search" aria-label="Filtrar email" (input)="table.change('email', $any($event.target).value)" >
+            <input
+              nz-input
+              type="search"
+              aria-label="Filtrar email"
+              (input)="table.change('email', $any($event.target).value)"
+            />
           </th>
-          <th [nzSortFn]="sort_pontos" type="number">
-            Pontos
-
-          </th>
-          <th [nzSortFn]="sort_dataAtualizacao">
-            Data
-
-          </th>
+          <th [nzSortFn]="sort_pontos" type="number">Pontos</th>
+          <th [nzSortFn]="sort_dataAtualizacao">Data</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +52,7 @@
             <td>{{ data.nomeUsuario }}</td>
             <td>{{ data.email }}</td>
             <td>{{ data.pontos }}</td>
-            <td>{{ data.dataAtualizacao | date: 'dd/MM/yyyy'}}</td>
+            <td>{{ data.dataAtualizacao | date: 'dd/MM/yyyy' }}</td>
           </tr>
         }
       </tbody>

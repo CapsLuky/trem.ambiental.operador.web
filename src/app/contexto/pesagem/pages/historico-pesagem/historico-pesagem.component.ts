@@ -124,7 +124,7 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
   public async onExportarParaExcel(): Promise<void> {
     const fields = ['id', 'operador', 'cliente', 'reciclavel', 'peso', 'ponto', 'dataLancamento', 'cancelado', 'dataCancelado'] as const;
-    const rows = this.pesagemHistoricoLista.map(item => fields.map(field => item[field]));
+    const rows = this.table.rows.map(item => fields.map(field => item[field]));
     await writeXlsxFile([[...fields], ...rows]).toFile('HistoricoPesagem.xlsx');
   }
 

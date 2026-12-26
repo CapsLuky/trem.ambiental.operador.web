@@ -1,4 +1,5 @@
 export class PesagemHistoricoModel {
+  operacao?:string;
   id: number;
   idUsuarioOperador: number;
   idUsuarioCliente: number;

@@ -12,14 +12,14 @@ import { finalize, takeUntil } from 'rxjs/operators';
 //import { } from 'src/assets/img';
 
 @Component({
-    selector: 'page-login',
-    templateUrl: './login.component.html',
-    styleUrls: ['./login.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'page-login',
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoginComponent implements OnInit, OnDestroy {
-  public usuario: UsuarioOutputModel = new UsuarioOutputModel('','');
+  public usuario: UsuarioOutputModel = new UsuarioOutputModel('', '');
   public processando = false;
   public mensagemError!: string;
   public loginFormInvalido = false;
@@ -31,10 +31,10 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly router: Router,
-    private readonly autenticacaoService: AutenticacaoService) { }
+    private readonly autenticacaoService: AutenticacaoService,
+  ) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public onKeyupLogarComEnter() {
     this.onClickLogar();
@@ -50,32 +50,32 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.processando) return;
     this.processando = true;
     this.mensagemError = '';
 
-    this.autenticacaoService.logar(this.usuario)
-    .pipe(
-      takeUntil(this._destroySubscribes$),
-      finalize(() => {
-        this.processando = false;
-      })
-    )
-    .subscribe(result => {
-      if (result.success) {
+    this.autenticacaoService
+      .logar(this.usuario)
+      .pipe(
+        takeUntil(this._destroySubscribes$),
+        finalize(() => {
+          this.processando = false;
+        }),
+      )
+      .subscribe((result) => {
+        if (result.success) {
+          let perfil = result.payload.idValorPerfil;
 
-        let perfil = result.payload.idValorPerfil;
-
-        if(perfil === +EPermissaoAcesso.Operador || perfil === +EPermissaoAcesso.Admin){
-          this.router.navigate(['pesagem/coleta'],);
-        }else{
-          this.autenticacaoService.logout();
-          this.mensagemError = "Acesso exclusivo para administradores e operadores.";
+          if (perfil === +EPermissaoAcesso.Operador || perfil === +EPermissaoAcesso.Admin) {
+            this.router.navigate(['dashboard']);
+          } else {
+            this.autenticacaoService.logout();
+            this.mensagemError = 'Acesso exclusivo para administradores e operadores.';
+          }
+        } else {
+          this.mensagemError = result.errors[0].mensagem;
         }
-      } else {
-        this.mensagemError = result.errors[0].mensagem;
-      }
-    });
-
+      });
   }
 
   public onClickIrParaEsqueceuSenha() {
@@ -88,5 +88,4 @@ export class LoginComponent implements OnInit, OnDestroy {
     this._destroySubscribes$.next();
     this._destroySubscribes$.complete();
   }
-
 }

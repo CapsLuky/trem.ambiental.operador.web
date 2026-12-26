@@ -13,7 +13,7 @@ export class AuthGuardLoggedService  {
     canActivate() {
 
     if (this._autenticacaoService.estaLogado()) {
-      this._router.navigate(['pesagem/coleta']);
+      this._router.navigate(['dashboard']);
       return false;
     } else {
       return true;

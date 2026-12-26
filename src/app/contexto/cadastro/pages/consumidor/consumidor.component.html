@@ -1,25 +1,41 @@
 <section>
   <article>
     <div>
-      <span>Cadastrar clientes</span>
-      <button nz-button nzType="default"
-        [nzLoading]="onBtnAdicionarLoad"
-      (click)="onBtnAdicionar()">Adicionar</button>
+      <h1>Consumidores</h1>
+      <input
+        class="field"
+        type="search"
+        aria-label="Buscar consumidor"
+        placeholder="Nome, e-mail ou código"
+        [(ngModel)]="searchValue"
+        (ngModelChange)="onPesquisarPorNome()"
+      />
+      <button nz-button nzType="primary" [nzLoading]="onBtnAdicionarLoad" (click)="onBtnAdicionar()">
+        Adicionar
+      </button>
     </div>
   </article>
 
   <article>
-    <nz-table #editRowTable
+    <nz-table
+      [nzScroll]="{ x: '850px' }"
+      #editRowTable
       nzBordered
       [nzData]="usuarioLista"
       nzTableLayout="fixed"
       [nzLoading]="tabelaLoad"
-      [nzLoadingDelay]="200">
+      [nzLoadingDelay]="200"
+    >
       <thead>
         <tr>
           <th>Id</th>
-          <th nzCustomFilter>Nome
-            <nz-filter-trigger [(nzVisible)]="visible" [nzActive]="searchValue.length > 0" [nzDropdownMenu]="menuPesquisaPorNome">
+          <th nzCustomFilter>
+            Nome
+            <nz-filter-trigger
+              [(nzVisible)]="visible"
+              [nzActive]="searchValue.length > 0"
+              [nzDropdownMenu]="menuPesquisaPorNome"
+            >
               <i nz-icon nzType="search"></i>
             </nz-filter-trigger>
           </th>
@@ -34,34 +50,46 @@
           <tr>
             @if (!editCache[data.id].edit) {
               <td>{{ data.id }}</td>
-              <td>{{ data.nome }}</td>
+              <td>
+                @if (data.perfil.valor === 3 || data.perfil.valor === 4) {
+                  <a [routerLink]="['/participante', data.id]">{{ data.nome }}</a>
+                } @else {
+                  {{ data.nome }}
+                }
+              </td>
               <td>{{ data.email }}</td>
               <td>{{ data.perfil.nomePerfil }}</td>
-              <td><label nzDisabled nz-checkbox [(ngModel)]="data.ativo"></label></td>
-              <td><a (click)="onStartEdit(data.id)">Editar</a></td>
+              <td>
+                <span class="chip" [class.warn]="!data.ativo">{{ data.ativo ? 'Ativo' : 'Inativo' }}</span>
+              </td>
+              <td>
+                @if (admin || data.perfil.valor === 3) {
+                  <button class="plain" (click)="onStartEdit(data.id)">Editar</button>
+                }
+              </td>
             } @else {
               <td><input type="text" nz-input disabled [(ngModel)]="editCache[data.id].data.id" /></td>
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.nome" /></td>
               <td><input type="text" nz-input [(ngModel)]="editCache[data.id].data.email" /></td>
               <td>
-                <nz-select nzPlaceHolder="Escolha um perfil"
+                <nz-select
+                  nzPlaceHolder="Escolha um perfil"
                   [(ngModel)]="editCache[data.id].data.perfil.valor"
                   required
                   (ngModelChange)="onPerfilSelecionado($event, data.id)"
-                  [nzDisabled]="onDesativarCombobox">
+                  [nzDisabled]="onDesativarCombobox"
+                >
                   @for (perfil of perfilLista; track perfil) {
-                    <nz-option
-                      [nzLabel]="perfil.nomePerfil"
-                      [nzValue]="perfil.valor">
-                      {{perfil.nomePerfil}}
+                    <nz-option [nzLabel]="perfil.nomePerfil" [nzValue]="perfil.valor">
+                      {{ perfil.nomePerfil }}
                     </nz-option>
                   }
                 </nz-select>
               </td>
-              <td> <label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
+              <td><label nz-checkbox [(ngModel)]="editCache[data.id].data.ativo"></label></td>
               <td>
-                <a (click)="onSalvarEdicao(data.id)" class="save">Salvar</a>
-                <a (click)="onCancelarEdicao(data.id)">Cancelar</a>
+                <button class="plain" (click)="onSalvarEdicao(data.id)">Salvar</button>
+                <button class="plain" (click)="onCancelarEdicao(data.id)">Cancelar</button>
               </td>
             }
           </tr>
@@ -75,14 +103,18 @@
   <div class="ant-table-filter-dropdown">
     <div class="search-box">
       <input type="text" nz-input placeholder="Pesquisar nome" [(ngModel)]="searchValue" />
-      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">Pesquisar</button>
+      <button nz-button nzSize="small" nzType="primary" (click)="onPesquisarPorNome()" class="search-button">
+        Pesquisar
+      </button>
       <button nz-button nzSize="small" (click)="onResetarPesquisaPorNome()">Resetar</button>
     </div>
   </div>
 </nz-dropdown-menu>
 
-<component-cadastro-usuario-form [visivel]=mostrarFormularioAdicionarUsuario
-  [perfilLista]=perfilLista
+<component-cadastro-usuario-form
+  [visivel]="mostrarFormularioAdicionarUsuario"
+  [perfilLista]="perfilLista"
   (visivelEvent)="onBtnAdicionar()"
-  (atualizarTabelaEvent)="onBuscarUsuarios()" >
+  (atualizarTabelaEvent)="onBuscarUsuarios()"
+>
 </component-cadastro-usuario-form>

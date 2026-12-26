@@ -1,5 +1,5 @@
 import { HandleErrorService } from './../../../common/services/handle-error.service';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -30,7 +30,7 @@ export class PesagemService {
   }
 
   public pesquisarUsuario(textoPesquisa: string): Observable<IRequestResult<Array<IPesquisaUsuario>>> {
-    return this._httpClient.get<IRequestResult<Array<IPesquisaUsuario>>>(`${this.urlPesagem}/pesquisarUsuario/${textoPesquisa}`)
+    return this._httpClient.get<IRequestResult<Array<IPesquisaUsuario>>>(`${this.urlPesagem}/pesquisarUsuario/${encodeURIComponent(textoPesquisa)}`)
     .pipe(
       catchError(errorRes => {
         return this._handleErro.handleError(errorRes);
@@ -39,8 +39,12 @@ export class PesagemService {
   }
 
   public gravarHistoricoPesagem(pesagem: PesagemHistoricoModel | undefined): Observable<IRequestResult<boolean>> {
-    return this._httpClient.post<IRequestResult<boolean>>(`${this.urlPesagem}/HistoricoPesagem`, pesagem)
+    return this._httpClient.post<IRequestResult<boolean>>(`${this.urlPesagem}/HistoricoPesagem`, pesagem, {observe:'response'})
     .pipe(
+      map(response=>{
+        if(pesagem && response.headers.has('X-Pontos'))pesagem.ponto=Number(response.headers.get('X-Pontos'));
+        return response.body!;
+      }),
       catchError(errorRes => {
         return this._handleErro.handleError(errorRes);
       })

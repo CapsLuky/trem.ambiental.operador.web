@@ -1,142 +1,100 @@
-<section>
-  <article>
-    <div class="container-pesquisa">
-      <span class="texto">Lista de materiais</span>
-      <nz-select
-        nzShowSearch
-        nzPlaceHolder="Selecione um item"
-        [(ngModel)]="reciclavelSelecionado"
-        [nzLoading]="reciclavelLoad"
-        [nzSize]="'large'"
-        (ngModelChange)="onReciclavelSelecionado()"
-        >
-
-        @for (reciclavel of reciclavelLista; track reciclavel) {
-          <nz-option
-            nzCustomContent
-            [nzLabel]="reciclavel.nome"
-            [nzValue]="reciclavel">
-            {{reciclavel.nome}}
-          </nz-option>
-        }
-      </nz-select>
-      <br>
-        <span class="texto">Pesquisar consumidor</span>
-        <nz-select
-          nzShowSearch
-          nzServerSearch
-          nzPlaceHolder="Digite o ID, Nome ou Email"
-          [nzSize]="'large'"
-          [nzOptionHeightPx] = 63
-          [(ngModel)]="usuarioSelecionado"
-          (nzOnSearch)="onPocurarUsuario($event)"
-          >
-
-          @for (usuario of pesquisaUsuario; track usuario) {
-            <nz-option
-              nzCustomContent
-              [nzLabel]="usuario.nome"
-              [nzValue]="usuario">
-              {{usuario.nome}}
-              <br>
-                {{usuario.email}}
-              </nz-option>
-            }
-
-            @if (procurandoUsuarioLoad) {
-              <nz-option nzDisabled nzCustomContent>
-                <i nz-icon nzType="loading" class="loading-icon"></i>
-                Procurando...
-              </nz-option>
-            }
-          </nz-select>
-        </div>
-
-        <div class="container">
-          <div class="descricao">
-            <div>ID:</div>
-            <div>{{usuarioSelecionado.id}}</div>
-          </div>
-          <div class="descricao">
-            <div>Nome:</div>
-            <div>{{usuarioSelecionado.nome}}</div>
-          </div>
-          <div class="descricao">
-            <div>Apelido:</div>
-            <div>{{usuarioSelecionado.apelido}}</div>
-          </div>
-          <div class="descricao">
-            <div>E-mail:</div>
-            <div>{{usuarioSelecionado.email}}</div>
-          </div>
-        </div>
-
-        <form nz-form>
-          <nz-form-item style="margin-bottom: 10px;">
-            <nz-form-label class="texto" style="text-align: right; margin-right: 25px;" [nzSpan]="5">Peso:</nz-form-label>
-            <nz-form-control style="text-align: left;" nzHasFeedback [nzSpan]="12" nzErrorTip="Informe o peso" nzOverlayClassName="numeric-input">
-              <input [nzSize]="'large'" nz-input [(ngModel)]="peso" type="number" name="required" (ngModelChange)="onPesoKeyUp()" />
-            </nz-form-control>
-          </nz-form-item>
-          <nz-form-item style="margin-bottom: 10px;">
-            <nz-form-label class="texto" style="text-align: right; margin-right: 25px;" [nzSpan]="5">Material:</nz-form-label>
-            <nz-form-control [nzSpan]="12">
-              <span class="texto">{{reciclavelSelecionado.nome}}</span>
-            </nz-form-control>
-          </nz-form-item>
-          <nz-form-item>
-            <nz-form-label class="texto" style="text-align: right; margin-right: 25px;" [nzSpan]="5">Pontos:</nz-form-label>
-            <nz-form-control [nzSpan]="12">
-              <span class="texto">{{pontos}}</span>
-            </nz-form-control>
-          </nz-form-item>
-
-        </form>
-
-        <button [nzSize]="'large'" nz-button nzType="primary" (click)="onBtnContinuar(tplTitle, tplContent, tplFooter)">
-          <span>CONTINUAR</span>
+<h1>Nova pesagem</h1>
+<p>Confira os dados antes de creditar os pontos.</p>
+@if (success) {
+  <div class="panel" role="status">
+    <small>Pesagem registrada</small>
+    <h2>{{ usuarioSelecionado.nome }} recebeu {{ credited }} pontos</h2>
+    @if (profile; as p) {
+      <p>Saldo de {{ p.objetivo.saldo }} pontos · {{ p.total.kg }} kg reciclados</p>
+      @if (p.objetivo.meta; as m) {
+        <h3>{{ m.nome }} · {{ m.faltam ? m.progresso + '%' : 'Meta atingida' }}</h3>
+        <progress aria-label="Meta" max="100" [value]="m.progresso"></progress>
+      }
+    }
+    <button class="action" (click)="reset()">Próxima pesagem</button>
+  </div>
+} @else {
+  <form class="split" (ngSubmit)="onBtnContinuar(title, content, footer)">
+    <div class="panel">
+      <h2>1. Identifique o consumidor</h2>
+      <input
+        class="field"
+        style="width: 100%"
+        aria-label="Consumidor"
+        placeholder="Nome, e-mail ou código"
+        #searchBox
+        (input)="onPocurarUsuario(searchBox.value)"
+      />
+      @if (procurandoUsuarioLoad) {
+        <p>Pesquisando…</p>
+      }
+      @for (u of pesquisaUsuario; track u.id) {
+        <button type="button" class="plain" (click)="select(u); searchBox.value = u.nome">
+          {{ u.nome }} · {{ u.email }}
         </button>
-
-      </article>
-
-
-    </section>
-
-
-
-    <ng-template #tplTitle>
-      <i nz-icon nzType="question-circle" nzTheme="outline"></i>
-      <span>Deseja confirmar para esta pessoa?</span>
-    </ng-template>
-
-    <ng-template #tplContent>
-
-      <div class="container">
-        <div class="descricao">
-          <div>ID:</div>
-          <div><strong>{{usuarioSelecionado.id}}</strong></div>
-        </div>
-        <div class="descricao">
-          <div>Nome:</div>
-          <div><strong>{{usuarioSelecionado.nome}}</strong></div>
-        </div>
-        <div class="descricao">
-          <div>Apelido:</div>
-          <div><strong>{{usuarioSelecionado.apelido}}</strong></div>
-        </div>
-        <div class="descricao">
-          <div>E-mail:</div>
-          <div><strong>{{usuarioSelecionado.email}}</strong></div>
-        </div>
+      }
+      @if (usuarioSelecionado.id) {
+        <p>#{{ usuarioSelecionado.id }} · {{ usuarioSelecionado.email }}</p>
+      }
+      <h2 style="margin-top: 28px">2. Informe o material e o peso</h2>
+      <div class="grid">
+        <label
+          >Material<select
+            class="field"
+            style="width: 100%"
+            name="material"
+            [(ngModel)]="reciclavelSelecionado"
+            (ngModelChange)="onReciclavelSelecionado()"
+          >
+            @for (r of reciclavelLista; track r.id) {
+              <option [ngValue]="r">{{ r.nome }} · {{ r.ponto }} pts/kg</option>
+            }
+          </select></label
+        >
+        <label
+          >Peso em kg<input
+            class="field"
+            type="number"
+            min="0.001"
+            step="0.001"
+            max="999999"
+            name="peso"
+            [(ngModel)]="peso"
+            (ngModelChange)="onPesoKeyUp()"
+        /></label>
       </div>
-
-    </ng-template>
-
-    <ng-template #tplFooter let-ref="modalRef">
-      <button nz-button (click)="ref.destroy()">CANCELAR</button>
-      <button nz-button nzType="primary" (click)="onConfirmarPesagem(ref)" [nzLoading]="btnConfirmarLoading">
-        CONFIRMAR
+    </div>
+    <div class="panel">
+      <small>Prévia do crédito</small><strong class="metric">{{ pontos }} pontos</strong>
+      @if (profile; as p) {
+        <div class="line">
+          Saldo atual <b>{{ p.objetivo.saldo }}</b>
+        </div>
+        <div class="line">
+          Saldo previsto <b>{{ p.objetivo.saldo + pontos }}</b>
+        </div>
+        @if (p.objetivo.meta; as m) {
+          <p>Meta · {{ m.nome }} ({{ m.preco }} pts)</p>
+        }
+      }
+      <button
+        class="action"
+        style="margin-top: 16px"
+        [disabled]="!profile || pontos <= 0 || btnConfirmarLoading"
+      >
+        Revisar pesagem
       </button>
-    </ng-template>
-
-
+    </div>
+  </form>
+}
+<ng-template #title>Confirmar pesagem</ng-template>
+<ng-template #content
+  ><h2>{{ usuarioSelecionado.nome }}</h2>
+  {{ peso }} kg de {{ reciclavelSelecionado.nome }} · {{ pontos }} pontos</ng-template
+>
+<ng-template #footer let-ref="modalRef"
+  ><button nz-button [disabled]="btnConfirmarLoading" (click)="ref.destroy()">Voltar</button>
+  <button nz-button nzType="primary" (click)="onConfirmarPesagem(ref)" [nzLoading]="btnConfirmarLoading">
+    Confirmar
+  </button></ng-template
+>
