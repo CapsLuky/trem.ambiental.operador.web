@@ -1,6 +1,7 @@
 <ul nz-menu [nzTheme]="'light'" [nzMode]="'inline'">
-  <ng-container *ngFor="let link of links">
-    <li *ngIf="link.visualizar"
+  @for (link of links; track link) {
+    @if (link.visualizar) {
+      <li
         nz-menu-item
         class="titulo"
         [nzMatchRouter]="true"
@@ -9,9 +10,9 @@
           <span class="nav-text">{{ link.label }}</span>
         </span>
         <a
-        [routerLink]="[link.url]"
-
-      ></a>
-    </li>
-  </ng-container>
+          [routerLink]="[link.url]"
+        ></a>
+      </li>
+    }
+  }
 </ul>

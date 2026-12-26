@@ -1,43 +1,44 @@
 <section>
-<article></article>
-<article>
-  <p-table #dt [value]="rankingList" dataKey="id" [rows]="20" [showCurrentPageReport]="true"
-  [rowsPerPageOptions]="[10,25,50]" [loading]="tabelaLoad" styleClass="p-datatable-customers" [paginator]="true"
-  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <article></article>
+  <article>
 
-  <ng-template pTemplate="header">
-    <tr>
-      <th nzWidth="50px">Id
-        <p-columnFilter type="number" field="idusuario"></p-columnFilter>
-      </th>
-      <th nzWidth="100px">
-        Cliente
-        <p-columnFilter type="text" field="nomeusuario"></p-columnFilter>
-      </th>
-      <th nzWidth="100px">
-        Email
-        <p-columnFilter type="text" field="email"></p-columnFilter>
-      </th>
-      <th pSortableColumn="pontos" nzWidth="90px" type="number" class="p-d-flex p-jc-between p-ai-center">
-        Pontos
-        <p-sortIcon field="pontos"></p-sortIcon>
-      </th>
-      <th pSortableColumn="dataAtualizacao">
-        Data
-        <p-sortIcon field="dataAtualizacao"></p-sortIcon>
-      </th>
-    </tr>
-</ng-template>
-<ng-template pTemplate="body" let-data>
-    <tr>
-      <td>{{ data.idUsuario }}</td>
-      <td>{{ data.nomeUsuario }}</td>
-      <td>{{ data.email }}</td>
-      <td>{{ data.pontos }}</td>
-      <td>{{ data.dataAtualizacao | date: 'dd/MM/yyyy'}}</td>
-    </tr>
-</ng-template>
+    <nz-table #dt [nzData]="table.rows" [nzLoading]="tabelaLoad" [nzPageSize]="20" [nzShowTotal]="total"
+      nzShowSizeChanger [nzPageSizeOptions]="[10,20,25,50]" [nzScroll]="{x:'900px'}">
+      <thead>
+        <tr>
+          <th>Id
+            <input nz-input type="search" aria-label="Filtrar idUsuario" (input)="table.change('idUsuario', $any($event.target).value)" >
+          </th>
+          <th>
+            Cliente
+            <input nz-input type="search" aria-label="Filtrar nomeUsuario" (input)="table.change('nomeUsuario', $any($event.target).value)" >
+          </th>
+          <th>
+            Email
+            <input nz-input type="search" aria-label="Filtrar email" (input)="table.change('email', $any($event.target).value)" >
+          </th>
+          <th [nzSortFn]="sort_pontos" type="number">
+            Pontos
 
-</p-table>
-</article>
+          </th>
+          <th [nzSortFn]="sort_dataAtualizacao">
+            Data
+
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (data of dt.data; track data) {
+          <tr>
+            <td>{{ data.idUsuario }}</td>
+            <td>{{ data.nomeUsuario }}</td>
+            <td>{{ data.email }}</td>
+            <td>{{ data.pontos }}</td>
+            <td>{{ data.dataAtualizacao | date: 'dd/MM/yyyy'}}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+    <ng-template #total let-count>{{ count }} registros</ng-template>
+  </article>
 </section>

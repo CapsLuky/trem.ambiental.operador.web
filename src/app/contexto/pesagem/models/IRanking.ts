@@ -1,8 +1,8 @@
 export interface IRanking {
-  Id: number;
-  IdUsuario: number;
-  NomeUsuario: string;
-  Email: string;
-  Pontos: number;
-  DataAtualizacao: string;
+  id: number;
+  idUsuario: number;
+  nomeUsuario: string;
+  email: string;
+  pontos: number;
+  dataAtualizacao: string;
 }

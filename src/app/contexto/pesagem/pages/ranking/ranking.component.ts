@@ -1,36 +1,35 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { TableFilter } from '../../../../common/table-filter';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { IRanking } from './../../models/IRanking';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
-import { Table } from 'primeng/table';
 import { Subject } from 'rxjs';
 import { RankingService } from '../../services/ranking.service';
 import { takeUntil, finalize } from 'rxjs/operators';
-import { PrimeNGConfig } from 'primeng/api';
 
 @Component({
-  selector: 'app-ranking',
-  templateUrl: './ranking.component.html',
-  styleUrls: ['./ranking.component.scss']
+    selector: 'app-ranking',
+    templateUrl: './ranking.component.html',
+    styleUrls: ['./ranking.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RankingComponent implements OnInit, OnDestroy {
 
   public tabelaLoad = false;
+  readonly table = new TableFilter<IRanking>();
   public rankingList: IRanking[] = [];
   private _destroySubscribes$ = new Subject<void>();
-  @ViewChild('dt') dt: Table | undefined;
+
+  sort_pontos = (a: IRanking, b: IRanking) => a.pontos - b.pontos;
+  sort_dataAtualizacao = (a: IRanking, b: IRanking) => a.dataAtualizacao.localeCompare(b.dataAtualizacao);
 
   constructor(private readonly _rankingService: RankingService,
-              private readonly _notificao: NzNotificationService,
-              private _config: PrimeNGConfig) { }
+              private readonly _notificao: NzNotificationService) { }
 
   ngOnInit(): void {
     this.onBuscarRanking();
 
-    this._config.setTranslation({
-      accept: 'Aceitar',
-      reject: 'Cancelar',
-      contains:	'Contem'
-    });
+
   }
 
   onBuscarRanking(){
@@ -46,10 +45,12 @@ export class RankingComponent implements OnInit, OnDestroy {
     .subscribe(resp => {
       if (resp.success) {
         this.rankingList = [...resp.payload];
+          this.table.data = this.rankingList;
         if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
       } else {
         this.rankingList = [];
+          this.table.data = this.rankingList;
         this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
       }
     });

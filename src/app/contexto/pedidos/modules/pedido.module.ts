@@ -6,10 +6,10 @@ import { FormsModule } from '@angular/forms';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
-import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
+import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { TableModule } from 'primeng/table';
+import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { NzListModule } from 'ng-zorro-antd/list';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -32,9 +32,9 @@ import { ListaComponent } from '../pages/lista/lista.component';
     NzButtonModule,
     NzInputNumberModule,
     NzSelectModule,
-    NzDropDownModule,
+    NzDropdownModule,
     NzIconModule,
-    TableModule,
+    NzTableModule,
     NzTypographyModule,
     NzListModule,
     NzSpinModule

@@ -1,6 +1,6 @@
 import { ReciclavelModel } from './../../models/reciclavel/Reciclavel.model';
 import { ReciclavelService } from './../../services/reciclavel.service';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil, finalize } from 'rxjs/operators';
@@ -8,9 +8,11 @@ import { takeUntil, finalize } from 'rxjs/operators';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 
 @Component({
-  selector: 'component-cadastro-reciclavel-form',
-  templateUrl: './cadastro-reciclavel-form.component.html',
-  styleUrls: ['./cadastro-reciclavel-form.component.scss']
+    selector: 'component-cadastro-reciclavel-form',
+    templateUrl: './cadastro-reciclavel-form.component.html',
+    styleUrls: ['./cadastro-reciclavel-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class CadastroReciclavelFormComponent implements OnInit, OnDestroy {
 

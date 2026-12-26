@@ -1,355 +1,71 @@
-# 🌱 Tren Ambiental - Plataforma Web Operador
+# Trem Ambiental · Operator portal
 
-<div align="center">
+Operators register consumers, weigh materials and deliver orders. Administrators also maintain products and stock, inspect rankings and cancel weighings. NG-ZORRO tables support combined filters, sorting on the ranking page, pagination and XLSX export from history and orders.
 
-![Angular](https://img.shields.io/badge/Angular-12.2-DD0031?style=for-the-badge&logo=angular&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-4.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![RxJS](https://img.shields.io/badge/RxJS-6.6-B7178C?style=for-the-badge&logo=reactivex&logoColor=white)
-![PrimeNG](https://img.shields.io/badge/PrimeNG-12.2-007ACC?style=for-the-badge)
+## Local demo
 
-**Plataforma de gestão operacional para incentivo à reciclagem através de sistema de pontuação**
+Check out `trem.ambiental.api`, `trem.ambiental.operador.web` and `trem.ambiental.consumidor.web` in one parent directory. Use Docker Compose, a POSIX shell and OpenSSL.
 
-[Funcionalidades](#-funcionalidades) • [Arquitetura](#-arquitetura) • [Tecnologias](#-tecnologias) • [Instalação](#-instalação) • [Estrutura](#-estrutura-do-projeto)
-
-</div>
-
----
-
-## 📋 Sobre o Projeto
-
-O **Tren Ambiental** é uma plataforma web que incentiva a reciclagem através de um sistema de pontuação gamificado. Este repositório contém o frontend operacional desenvolvido em Angular, responsável pela gestão completa do sistema de coleta, pesagem e distribuição de materiais recicláveis.
-
-A aplicação permite que operadores, administradores e parceiros gerenciem todo o ciclo de vida dos materiais recicláveis, desde o cadastro de consumidores até a entrega de produtos em troca de pontos acumulados.
-
-### 🎯 Objetivo
-
-Facilitar a operação de centros de reciclagem através de uma interface intuitiva que:
-- Registra doações de materiais recicláveis
-- Calcula automaticamente pontuações baseadas em peso e tipo de material
-- Gerencia catálogo de produtos disponíveis para troca
-- Controla pedidos e entregas
-- Fornece relatórios e rankings de participação
-
----
-
-## ✨ Funcionalidades
-
-### 🔐 Autenticação e Autorização
-- Sistema de login com JWT (JSON Web Token)
-- Controle de acesso baseado em perfis (Admin, Operador, Cliente, Parceiro)
-- Interceptor HTTP para gerenciamento automático de tokens
-- Guards de rota para proteção de páginas por permissão
-
-### 📦 Gestão de Cadastros
-- **Consumidores**: Cadastro e gerenciamento de usuários do sistema
-- **Materiais Recicláveis**: Configuração de tipos de materiais aceitos e pontuação por quilo
-- **Produtos**: Catálogo completo com controle de estoque e disponibilidade
-
-### ⚖️ Pesagem e Coleta
-- **Lançamento de Pesagens**: Registro de doações recebidas com cálculo automático de pontos
-- **Histórico de Pesagens**: Consulta detalhada de todas as coletas realizadas
-- **Ranking**: Visualização dos maiores contribuidores (disponível para parceiros)
-
-### 🛒 Gestão de Pedidos
-- **Lista de Pedidos**: Visualização e gerenciamento de solicitações de troca
-- **Acompanhamento de Status**: Controle do fluxo de pedidos (pendente, em separação, entregue)
-- **Histórico de Entregas**: Rastreabilidade completa das transações
-
-### 📊 Relatórios e Análises
-- Exportação de dados para Excel (XLSX)
-- Dashboards com métricas de desempenho
-- Análise de participação e engajamento
-
----
-
-## 🏗️ Arquitetura
-
-### Padrão de Organização
-
-O projeto segue uma arquitetura modular baseada em **contextos de negócio**, promovendo:
-- **Separação de responsabilidades** por domínio
-- **Lazy Loading** para otimização de performance
-- **Reutilização de componentes** através de módulos compartilhados
-- **Escalabilidade** facilitada pela estrutura modular
-
-```
-src/app/
-├── common/                    # Recursos compartilhados
-│   ├── components/           # Componentes reutilizáveis (menu lateral, superior)
-│   ├── services/             # Serviços globais (guards, error handling)
-│   ├── models/               # Modelos de dados compartilhados
-│   ├── interfaces/           # Contratos de dados
-│   └── enum/                 # Enumerações (permissões, status)
-│
-└── contexto/                 # Módulos de negócio
-    ├── autenticacao/         # Login, JWT, interceptors
-    ├── cadastro/             # Gestão de consumidores, produtos e recicláveis
-    ├── pesagem/              # Coleta, histórico e ranking
-    ├── pedidos/              # Gestão de pedidos e entregas
-    └── inicio/               # Dashboard principal
+```sh
+cd ../trem.ambiental.api
+./init-demo.sh
+docker compose up --build -d --wait
 ```
 
-### Princípios Aplicados
+Open [the operator portal](http://localhost:4200) and use `operador@example.test` with `DEMO_OPERADOR` from the API's private .env. The two Nginx services share product photos and proxy /api/ to the .NET 10 backend. The internal MySQL 8.4 database initializes demo records on first start. Credentials are hashed with BCrypt. All outbound demo mail stays in /mail inside the API container.
 
-#### 1. **Lazy Loading**
-Todos os módulos de contexto são carregados sob demanda, reduzindo o bundle inicial:
-```typescript
-{
-  path: 'pesagem',
-  loadChildren: () => import('./contexto/pesagem/modules/coleta.module')
-    .then(module => module.ColetaModule)
-}
+Search for Marina Costa, choose Plástico PET and enter 5 kg. Confirm the 100-point credit. Open the order list after checkout, select the new order number and mark it Entregue.
+
+| Role | Demo account | Scope |
+| --- | --- | --- |
+| 1 | admin@example.test | Administration and all desk operations |
+| 2 | operador@example.test | Consumer registration, weighing and fulfillment |
+| 3 | consumidor@example.test | Own account, rewards, cart and orders |
+| 4 | parceiro@example.test | Partner features and existing API permissions |
+
+Only roles 1 and 2 may sign into the operator portal. Refer to the [API guide](../trem.ambiental.api/README.md) for the account variables, standalone backend settings and the status codes.
+
+## Development
+
+Use Node 22.23.2, Angular 22.3.4, CLI 22.3.2, CDK 22.3.5, NG-ZORRO 22.2.1, TypeScript 6.0.3, RxJS 7.8.2, zone.js 0.16.4 and @auth0/angular-jwt 5.2.0. The history and order tables export XLSX files with write-excel-file 4.1.23. Run these commands in this repository with the demo stack running.
+
+```sh
+npm ci
+npm run build -- --configuration production
+npm run test:ci
+npm start
 ```
 
-#### 2. **Route Guards**
-Proteção de rotas baseada em permissões de usuário:
-```typescript
-{
-  path: 'coleta',
-  component: ColetaComponent,
-  canActivate: [RotaGuardService],
-  data: { permisoes: [EPermissaoAcesso.Operador] }
-}
+The development server listens on port 4300. Its proxy targets the API on 8080 and product images on 4201. Karma uses Jasmine and ChromeHeadless. Set CHROME_BIN to a local Chromium executable if needed.
+
+Feature modules, routes, page components and API services live under src/app/contexto. Shared navigation, helpers and guards live under src/app/common. The authentication service posts email and senha to /api/v1/Autenticacao/login. Requests to /api/ carry the JWT. Check success, payload, messages and errors. A false payload can indicate a rejected business operation. Keep API authorization independent of menu visibility.
+
+## Browser verification
+
+Use a fresh disposable demo database. From the API directory run the following commands. The test changes data, checks balances and inventory through the UI, API and MySQL, and refreshes both galleries.
+
+```sh
+npm ci --prefix tests
+(cd tests && npx playwright install chromium)
+npm --prefix tests run portfolio
 ```
 
-#### 3. **HTTP Interceptors**
-Injeção automática de tokens JWT em todas as requisições:
-```typescript
-intercept(req: HttpRequest<any>, next: HttpHandler) {
-  const token = this._tokenService.buscarToken();
-  const cloned = req.clone({
-    headers: req.headers.set('Authorization', 'Bearer ' + token)
-  });
-  return next.handle(cloned);
-}
-```
+## Portfolio
 
-#### 4. **Reactive Programming**
-Uso extensivo de RxJS para gerenciamento de estado e operações assíncronas
+![Operator · login](docs/portfolio/01-login.png)
 
----
+![Operator · cadastro](docs/portfolio/02-cadastro.png)
 
-## 🛠️ Tecnologias
+![Operator · pesagem](docs/portfolio/03-pesagem.png)
 
-### Core
-- **Angular 12.2** - Framework principal
-- **TypeScript 4.2** - Linguagem de desenvolvimento
-- **RxJS 6.6** - Programação reativa
-- **Angular Router** - Gerenciamento de rotas
+![Operator · historico](docs/portfolio/04-historico.png)
 
-### UI/UX
-- **PrimeNG 12.2** - Biblioteca de componentes UI
-- **NG-ZORRO (Ant Design) 12.1** - Componentes complementares
-- **SCSS/LESS** - Pré-processadores CSS
-- **PrimeIcons** - Ícones
+![Operator · ranking](docs/portfolio/05-ranking.png)
 
-### Segurança
-- **@auth0/angular-jwt 5.0** - Gerenciamento de JWT
-- **crypto-js 4.1** - Criptografia client-side
+![Operator · estoque](docs/portfolio/06-estoque.png)
 
-### Utilitários
-- **Moment.js 2.29** - Manipulação de datas
-- **XLSX 0.17** - Exportação para Excel
+![Operator · pedidos](docs/portfolio/07-pedidos.png)
 
-### Testes
-- **Jasmine 3.7** - Framework de testes
-- **Karma 6.3** - Test runner
+![Operator · entrega](docs/portfolio/08-entrega.png)
 
----
-
-## 🚀 Instalação
-
-### Pré-requisitos
-- Node.js 12.x ou superior
-- npm 6.x ou superior
-- Angular CLI 12.x
-
-## 📁 Estrutura do Projeto
-
-```
-tren-ambiental-web/
-│
-├── src/
-│   ├── app/
-│   │   ├── common/                      # Módulos compartilhados
-│   │   │   ├── components/
-│   │   │   │   ├── menu-lateral/       # Navegação lateral
-│   │   │   │   └── menu-superior/      # Barra superior
-│   │   │   ├── services/
-│   │   │   │   ├── rota-guard.service.ts    # Proteção de rotas
-│   │   │   │   └── handle-error.service.ts  # Tratamento de erros
-│   │   │   ├── models/                 # DTOs e modelos
-│   │   │   ├── interfaces/             # Contratos TypeScript
-│   │   │   └── enum/                   # Enumerações
-│   │   │
-│   │   └── contexto/                   # Módulos de negócio
-│   │       ├── autenticacao/
-│   │       │   ├── pages/              # Tela de login
-│   │       │   ├── services/           # Auth, Token, Interceptor
-│   │       │   └── models/             # User, Credentials
-│   │       │
-│   │       ├── cadastro/
-│   │       │   ├── pages/
-│   │       │   │   ├── consumidor/     # CRUD de usuários
-│   │       │   │   ├── produto/        # CRUD de produtos
-│   │       │   │   └── reciclavel/     # CRUD de materiais
-│   │       │   └── services/           # APIs de cadastro
-│   │       │
-│   │       ├── pesagem/
-│   │       │   ├── pages/
-│   │       │   │   ├── coleta/         # Registro de pesagens
-│   │       │   │   ├── historico-pesagem/  # Consulta histórica
-│   │       │   │   └── ranking/        # Top contribuidores
-│   │       │   └── services/           # APIs de pesagem
-│   │       │
-│   │       ├── pedidos/
-│   │       │   ├── pages/
-│   │       │   │   ├── lista/          # Lista de pedidos
-│   │       │   │   └── status/         # Acompanhamento
-│   │       │   └── services/           # APIs de pedidos
-│   │       │
-│   │       └── inicio/
-│   │           └── page/
-│   │               └── inicio/         # Dashboard principal
-│   │
-│   ├── assets/                         # Recursos estáticos
-│   │   └── img/                        # Imagens e logos
-│   │
-│   └── environments/                   # Configurações de ambiente
-│       ├── environment.ts
-│       ├── environment.dev.ts
-│       └── environment.prod.ts
-│
-├── angular.json                        # Configuração do Angular
-├── package.json                        # Dependências do projeto
-├── tsconfig.json                       # Configuração TypeScript
-└── karma.conf.js                       # Configuração de testes
-```
-
----
-
-## 🔌 Integração com Backend
-
-A aplicação consome uma API RESTful que fornece:
-
-### Endpoints Principais
-- **Autenticação**: Login, refresh token, logout
-- **Usuários**: CRUD de consumidores e operadores
-- **Materiais**: Configuração de tipos e pontuações
-- **Produtos**: Catálogo e controle de estoque
-- **Pesagens**: Registro e histórico de coletas
-- **Pedidos**: Criação, atualização e consulta
-- **Relatórios**: Exportação de dados e métricas
-
-### Comunicação
-- Protocolo: **HTTP/HTTPS**
-- Formato: **JSON**
-- Autenticação: **Bearer Token (JWT)**
-- Interceptor automático para injeção de headers
-
----
-
-## 🎨 Padrões de Código
-
-### Convenções
-- **Nomenclatura**: camelCase para variáveis, PascalCase para classes
-- **Componentes**: Sufixo `.component.ts`
-- **Serviços**: Sufixo `.service.ts`
-- **Modelos**: Sufixo `.model.ts`
-- **Interfaces**: Prefixo `I` (ex: `IRequestResult`)
-- **Enums**: Prefixo `E` (ex: `EPermissaoAcesso`)
-
-### Organização de Módulos
-Cada contexto segue a estrutura:
-```
-contexto/
-├── pages/          # Componentes de página
-├── components/     # Componentes internos
-├── services/       # Serviços HTTP
-├── models/         # Modelos de dados
-├── routes/         # Configuração de rotas
-└── modules/        # Declaração do módulo
-```
-
----
-
-## 🧪 Testes
-
-```bash
-# Executar testes unitários
-npm test
-
-# Executar testes com coverage
-ng test --code-coverage
-```
-
----
-
-## 📦 Build
-
-```bash
-# Build de desenvolvimento
-ng build --configuration development
-
-# Build de produção
-ng build --configuration production
-```
-
-Os artefatos serão gerados no diretório `dist/web-operador/`.
-
----
-
-## 🔒 Segurança
-
-### Implementações
-- ✅ Autenticação JWT com refresh token
-- ✅ Guards de rota baseados em permissões
-- ✅ Criptografia de dados sensíveis (crypto-js)
-- ✅ Sanitização de inputs
-- ✅ Proteção contra XSS através do Angular
-- ✅ HTTPS obrigatório em produção
-
-### Perfis de Acesso
-| Perfil | Permissões |
-|--------|-----------|
-| **Admin** | Acesso total, configuração de materiais e produtos |
-| **Operador** | Registro de pesagens, gestão de pedidos, cadastro de consumidores |
-| **Parceiro** | Visualização de rankings e relatórios |
-| **Cliente** | Consulta de pontos e histórico (app mobile) |
-
----
-
-## 🌐 Internacionalização
-
-- Locale padrão: **pt-BR**
-- Biblioteca: **ng-zorro-antd/i18n**
-- Formatação de datas: **Moment.js**
-- Suporte a múltiplos idiomas preparado
-
----
-
-## 📈 Performance
-
-### Otimizações Implementadas
-- **Lazy Loading** de módulos
-- **OnPush Change Detection** em componentes críticos
-- **TrackBy** em listas dinâmicas
-- **Bundle optimization** com tree-shaking
-- **Compression** de assets em produção
-
-### Métricas de Build
-- Bundle inicial: < 500KB (gzipped)
-- Tempo de carregamento: < 2s (3G)
-- First Contentful Paint: < 1.5s
-
----
-
----
-
-## 📞 Contato
-
-Para mais informações sobre este projeto, entre em contato:
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/lucianorodriguess/)
-
----
+[Desktop and mobile captures](docs/portfolio/)

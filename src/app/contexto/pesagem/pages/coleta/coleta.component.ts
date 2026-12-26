@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 
@@ -12,9 +12,11 @@ import { IItemReciclavel } from '../../models/IItemReciclavel';
 import { PesagemHistoricoModel } from '../../models/pesagemHistorico.model';
 
 @Component({
-  selector: 'app-coleta',
-  templateUrl: './coleta.component.html',
-  styleUrls: ['./coleta.component.scss']
+    selector: 'app-coleta',
+    templateUrl: './coleta.component.html',
+    styleUrls: ['./coleta.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ColetaComponent implements OnInit, OnDestroy {
   public confirmModal?: NzModalRef;
@@ -120,8 +122,6 @@ export class ColetaComponent implements OnInit, OnDestroy {
       nzFooter: tplFooter,
       nzMaskClosable: false,
       nzClosable: false,
-      nzComponentParams: {
-      },
     });
   }
 

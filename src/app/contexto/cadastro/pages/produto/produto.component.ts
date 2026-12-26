@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 
@@ -12,9 +12,11 @@ import { IProduto } from './../../models/produto/IProduto';
 import { ProdutoService } from './../../services/produto.service';
 
 @Component({
-  selector: 'app-produto',
-  templateUrl: './produto.component.html',
-  styleUrls: ['./produto.component.scss']
+    selector: 'app-produto',
+    templateUrl: './produto.component.html',
+    styleUrls: ['./produto.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ProdutoComponent implements OnInit, OnDestroy {
   private _destroySubscribes$ = new Subject<void>();

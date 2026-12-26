@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 
@@ -12,9 +12,11 @@ import { validarEmail } from 'src/app/common/helper/util';
 import { EPermissaoAcesso } from '@EnumCommon';
 
 @Component({
-  selector: 'app-consumidor',
-  templateUrl: './consumidor.component.html',
-  styleUrls: ['./consumidor.component.scss']
+    selector: 'app-consumidor',
+    templateUrl: './consumidor.component.html',
+    styleUrls: ['./consumidor.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ConsumidorComponent implements OnInit, OnDestroy {
   editCache: { [key: string]: { edit: boolean; data: IUsuario } } = {};

@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-//import * as CryptoJS from 'crypto-js';
 
 import { HandleErrorService } from './../../../common/services/handle-error.service';
 import { TokenModel } from './../models/token.model';
@@ -39,7 +38,7 @@ export class AutenticacaoService {
   }
 
   public logout(): void {
-    localStorage.clear();
+    this._tokenService.logout();
   }
 
   public alterarSenha(senhaAtual: string, senhaNova: string): Observable<IRequestResult<boolean>> {
@@ -119,7 +118,7 @@ export class AutenticacaoService {
       return false;
     }
 
-    return tokenModel.isExpired === false;
+    return !tokenModel.isExpired && ['1', '2'].includes(tokenModel.role[0]);
   }
 
   public buscarInformacaoClienteLogado() : TokenModel{

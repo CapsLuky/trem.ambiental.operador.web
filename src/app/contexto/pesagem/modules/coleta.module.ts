@@ -11,8 +11,7 @@ import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
-import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
-import {TableModule} from 'primeng/table';
+import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 
 // USADO NA PÁGINA DE HISTORICO
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -48,8 +47,7 @@ import { RankingComponent } from '../pages/ranking/ranking.component';
     NzTableModule,
     NzCheckboxModule,
     NzDatePickerModule,
-    NzDropDownModule,
-    TableModule
+    NzDropdownModule,
   ]
 })
 export class ColetaModule { }

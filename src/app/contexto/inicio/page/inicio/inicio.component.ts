@@ -1,20 +1,19 @@
-import { AfterViewInit, Component, HostListener, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, HostListener, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'page-inicio',
-  templateUrl: './inicio.component.html',
-  styleUrls: ['./inicio.component.scss']
+    selector: 'page-inicio',
+    templateUrl: './inicio.component.html',
+    styleUrls: ['./inicio.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
-export class InicioComponent implements OnInit, AfterViewInit, OnChanges {
+export class InicioComponent implements OnInit, OnChanges {
 
   menuLateralFechado = false;
   
   constructor() { }
 
   ngOnInit(): void {
-  }
-
-  ngAfterViewInit() {
     this.isBiggerScreen();
   }
 

@@ -1,28 +1,31 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { TableFilter } from '../../../../common/table-filter';
+import { Component, OnDestroy, OnInit, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
-import * as XLSX from 'xlsx';
-import * as moment from 'moment';
+import writeXlsxFile from 'write-excel-file/browser';
+import moment from 'moment';
 
 import { PesagemService } from './../../services/pesagem.service';
 import { IPesagemHistorico } from './../../models/IPesagemHistorico';
 import { AutenticacaoService } from '../../../../contexto/autenticacao/services/autenticacao.service';
 import { EPermissaoAcesso } from '@EnumCommon';
 import { NzModalService } from 'ng-zorro-antd/modal';
-import { Table } from 'primeng/table';
 
 @Component({
-  selector: 'page-historico-pesagem',
-  templateUrl: './historico-pesagem.component.html',
-  styleUrls: ['./historico-pesagem.component.scss']
+    selector: 'page-historico-pesagem',
+    templateUrl: './historico-pesagem.component.html',
+    styleUrls: ['./historico-pesagem.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
   public tabelaLoad = false;
   private btnModalConfirmarLoad = false;
 
+  readonly table = new TableFilter<IPesagemHistorico>();
   public pesagemHistoricoLista: IPesagemHistorico[] = [];
   public listOfDisplayData: IPesagemHistorico[] = [];
 
@@ -31,7 +34,6 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
 
   public searchValue = '';
   public visible = false;
-  @ViewChild('dt') dt: Table | undefined;
 
   constructor(private readonly modal: NzModalService,
               private readonly _pesagemService: PesagemService,
@@ -67,14 +69,16 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
           this.listOfDisplayData= [...resp.payload];
           this.pesagemHistoricoLista.forEach(e => {
            e.dataLancamento = moment(e.dataLancamento).format('DD/MM/YYYY HH:mm');
-           e.dataCancelado = moment(e.dataCancelado).format('DD/MM/YYYY HH:mm');
+           e.dataCancelado = e.dataCancelado ? moment(e.dataCancelado).format('DD/MM/YYYY HH:mm') : '';
           });
+          this.table.data = this.pesagemHistoricoLista;
 
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         }
         else {
           this.pesagemHistoricoLista = [];
+          this.table.data = this.pesagemHistoricoLista;
           this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
         }
       }
@@ -107,6 +111,7 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
         if(resp.success && resp.payload){
           const index = this.pesagemHistoricoLista.findIndex(x => x.id === lancamentoId);
           this.pesagemHistoricoLista[index].cancelado = true;
+          this.table.data = this.pesagemHistoricoLista;
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         }
@@ -117,23 +122,11 @@ export class HistoricoPesagemComponent implements OnInit, OnDestroy {
     );
   }
 
-  public onExportarParaExcel(): void {
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(this.pesagemHistoricoLista);
-    const workbook: XLSX.WorkBook = { Sheets: { 'data': worksheet }, SheetNames: ['data'] };
-    XLSX.writeFile(workbook, 'HistoricoPesagem.xlsx');
-
-    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+  public async onExportarParaExcel(): Promise<void> {
+    const fields = ['id', 'operador', 'cliente', 'reciclavel', 'peso', 'ponto', 'dataLancamento', 'cancelado', 'dataCancelado'] as const;
+    const rows = this.pesagemHistoricoLista.map(item => fields.map(field => item[field]));
+    await writeXlsxFile([[...fields], ...rows]).toFile('HistoricoPesagem.xlsx');
   }
-
-  // onResetarPesquisaPorOperador(): void {
-  //   this.searchValue = '';
-  //   this.onPesquisarPorOperador();
-  // }
-
-  // onPesquisarPorOperador(): void {
-  //   this.visible = false;
-  //   this.pesagemHistoricoLista = this.listOfDisplayData.filter((item: IPesagemHistorico) => item.operador.indexOf(this.searchValue) !== -1);
-  // }
 
   ngOnDestroy() {
     this._destroySubscribes$.next();

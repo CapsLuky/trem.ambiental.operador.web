@@ -23,8 +23,7 @@
   <nz-form-item>
     <nz-form-label>Pontos por kilo</nz-form-label>
     <nz-form-control nzHasFeedback nzErrorTip="Preenchimento obrigatório">
-      <nz-input-group>
-        <input type="number"
+              <input type="number"
               name="ponto"
               min="1"
               required
@@ -32,14 +31,13 @@
               [(ngModel)]="reciclavel.ponto"
               nz-input
               nzOverlayClassName="numeric-input" />
-      </nz-input-group>
+
     </nz-form-control>
   </nz-form-item>
   <nz-form-item>
     <nz-form-label>Eficiência energética</nz-form-label>
     <nz-form-control nzHasFeedback nzErrorTip="Preenchimento obrigatório">
-      <nz-input-group>
-        <input type="number"
+              <input type="number"
               name="eficienciaEnergetica"
               min="1"
               required
@@ -47,7 +45,7 @@
               [(ngModel)]="reciclavel.eficienciaEnergetica"
               nz-input
               nzOverlayClassName="numeric-input" />
-      </nz-input-group>
+
     </nz-form-control>
   </nz-form-item>
 </form>

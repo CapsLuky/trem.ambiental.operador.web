@@ -1,12 +1,14 @@
 import { Router } from '@angular/router';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { AutenticacaoService } from './../../../contexto/autenticacao/services/autenticacao.service';
 
 @Component({
-  selector: 'component-menu-superior',
-  templateUrl: './menu-superior.component.html',
-  styleUrls: ['./menu-superior.component.scss']
+    selector: 'component-menu-superior',
+    templateUrl: './menu-superior.component.html',
+    styleUrls: ['./menu-superior.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class MenuSuperiorComponent implements OnInit {
   public usuarioLogado: string;

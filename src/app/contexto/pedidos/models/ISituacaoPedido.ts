@@ -8,6 +8,7 @@ export interface ISituacaoPedido {
     pedidoStatus: number;
     validade: string;
     dataPedido: string | null;
+    dataUltimaAtualizacao?: string;
     items: ICarrinhoItem[];
 }
 

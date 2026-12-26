@@ -16,7 +16,7 @@ export class TokenService {
 
   public criarSessao(result: IRequestResult<UsuarioInputModel>): void {
     this.logout();
-    if (result.success) {
+    if (result.success && [1, 2].includes(Number(result.payload.idValorPerfil))) {
       localStorage.setItem('token', result.payload.accessToken);
       this.tokenModel = new TokenModel(result.payload.accessToken);
     }
@@ -37,6 +37,7 @@ export class TokenService {
   }
 
   public logout(): void {
+    this.tokenModel = new TokenModel(null);
     localStorage.clear();
   }
 }

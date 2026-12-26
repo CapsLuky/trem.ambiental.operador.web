@@ -8,7 +8,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzFormModule } from 'ng-zorro-antd/form';
-import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
+import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
@@ -40,7 +40,7 @@ import { CadastroProdutoFormComponent } from '../components/cadastro-produto-for
     NzButtonModule,
     NzDrawerModule,
     NzFormModule,
-    NzDropDownModule,
+    NzDropdownModule,
     NzIconModule,
     NzCheckboxModule,
     NzInputNumberModule,

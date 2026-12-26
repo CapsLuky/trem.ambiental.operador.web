@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 
@@ -9,9 +9,11 @@ import { ReciclavelService } from './../../services/reciclavel.service';
 import { validarNumero } from 'src/app/common/helper/util';
 
 @Component({
-  selector: 'app-reciclavel',
-  templateUrl: './reciclavel.component.html',
-  styleUrls: ['./reciclavel.component.scss']
+    selector: 'app-reciclavel',
+    templateUrl: './reciclavel.component.html',
+    styleUrls: ['./reciclavel.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ReciclavelComponent implements OnInit, OnDestroy {
   public editCache: { [key: string]: { edit: boolean; data: IReciclavel } } = {};

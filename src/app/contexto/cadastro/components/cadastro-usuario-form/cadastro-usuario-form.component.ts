@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
@@ -13,9 +13,11 @@ import { AutenticacaoService } from 'src/app/contexto/autenticacao/services/aute
 
 
 @Component({
-  selector: 'component-cadastro-usuario-form',
-  templateUrl: './cadastro-usuario-form.component.html',
-  styleUrls: ['./cadastro-usuario-form.component.scss']
+    selector: 'component-cadastro-usuario-form',
+    templateUrl: './cadastro-usuario-form.component.html',
+    styleUrls: ['./cadastro-usuario-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
 
@@ -27,7 +29,7 @@ export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
   public processando = false;
   public formInvalido = false;
   private _destroySubscribes$ = new Subject<void>();
-  public usuario = new UsuarioCadastroModel('','', {valor: 0, nomePerfil: ''});
+  public usuario = new UsuarioCadastroModel();
   public adminLogado = false;
   public onStatusCombobox = '';
 
@@ -56,7 +58,7 @@ export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if(this.adminLogado && this.usuario.idValorPerfil?.valor === 0){
+    if(this.adminLogado && !this.usuario.idValorPerfil){
       this.formInvalido = true;
       this.onStatusCombobox = 'error';
       return;
@@ -69,7 +71,7 @@ export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
       takeUntil(this._destroySubscribes$),
       finalize(() => {
         this.processando = false,
-        this.cadastroForm.reset()
+        this.cadastroForm.reset(new UsuarioCadastroModel())
       })
     )
     .subscribe(result => {
@@ -94,7 +96,7 @@ export class CadastroUsuarioFormComponent implements OnInit, OnDestroy {
     this.adminLogado = usuarioLogado.role.includes(EPermissaoAcesso.Admin);
   }
 
-  onPerfilSelecionado(idValorPerfil:IPerfil) {
+  onPerfilSelecionado(idValorPerfil: number) {
     this.onStatusCombobox = 'success';
     this.formInvalido = false;
     this.usuario.idValorPerfil = idValorPerfil;

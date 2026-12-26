@@ -1,22 +1,26 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { TableFilter } from '../../../../common/table-filter';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 
 import { NzNotificationService } from 'ng-zorro-antd/notification';
-import * as XLSX from 'xlsx';
-import * as moment from 'moment';
+import writeXlsxFile from 'write-excel-file/browser';
+import moment from 'moment';
 
 import { IPedido } from './../../models/IPedido';
 import { ListaService } from '../../services/lista.service';
 
 @Component({
-  selector: 'app-lista',
-  templateUrl: './lista.component.html',
-  styleUrls: ['./lista.component.scss']
+    selector: 'app-lista',
+    templateUrl: './lista.component.html',
+    styleUrls: ['./lista.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ListaComponent implements OnInit, OnDestroy {
   private _destroySubscribes$ = new Subject<void>();
 
+  readonly table = new TableFilter<IPedido>();
   public pedidoLista: IPedido[] = [];
   public tabelaLoad = false;
   public searchValue = '';
@@ -49,11 +53,13 @@ export class ListaComponent implements OnInit, OnDestroy {
             e.dataPedido = e.dataPedido !== null ? moment(e.dataPedido).format('DD/MM/YYYY HH:mm') : '';
             e.dataFechamento = e.dataFechamento !== null ? moment(e.dataFechamento).format('DD/MM/YYYY HH:mm') : '';
            });
+          this.table.data = this.pedidoLista;
           if (resp.messages.length > 0)
             this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
         }
         else {
           this.pedidoLista = [];
+          this.table.data = this.pedidoLista;
           this._notificao.error('ERRO', resp.errors[0].mensagem, {nzDuration: 0});
         }
       }
@@ -83,12 +89,10 @@ export class ListaComponent implements OnInit, OnDestroy {
       );
   }
 
-  public onExportarParaExcel(): void {
-    const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(this.pedidoLista);
-    const workbook: XLSX.WorkBook = { Sheets: { 'data': worksheet }, SheetNames: ['data'] };
-    XLSX.writeFile(workbook, 'HistoricoPedidos.xlsx');
-
-    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+  public async onExportarParaExcel(): Promise<void> {
+    const fields = ['id', 'nome', 'email', 'status', 'valorTotal', 'dataCadastro', 'validade', 'dataPedido', 'dataFechamento'] as const;
+    const rows = this.pedidoLista.map(item => fields.map(field => item[field]));
+    await writeXlsxFile([[...fields], ...rows]).toFile('HistoricoPedidos.xlsx');
   }
 
   ngOnDestroy() {

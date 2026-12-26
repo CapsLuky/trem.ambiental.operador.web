@@ -1,7 +1,7 @@
 import { EPermissaoAcesso } from './../../../../common/enum/permissao-acesso.enum';
 import { AutenticacaoService } from './../../services/autenticacao.service';
 import { NgForm } from '@angular/forms';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { UsuarioOutputModel } from '../../models/usuarioOutput.model';
@@ -12,9 +12,11 @@ import { finalize, takeUntil } from 'rxjs/operators';
 //import { } from 'src/assets/img';
 
 @Component({
-  selector: 'page-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss']
+    selector: 'page-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class LoginComponent implements OnInit, OnDestroy {
   public usuario: UsuarioOutputModel = new UsuarioOutputModel('','');
@@ -67,6 +69,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.router.navigate(['pesagem/coleta'],);
         }else{
           this.autenticacaoService.logout();
+          this.mensagemError = "Acesso exclusivo para administradores e operadores.";
         }
       } else {
         this.mensagemError = result.errors[0].mensagem;

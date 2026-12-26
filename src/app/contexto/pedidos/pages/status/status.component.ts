@@ -2,7 +2,7 @@ import { FinalizarPedidoModel } from './../../models/FinalizarPedido.model';
 import { EStatusPedido } from './../../models/StatusPedido.enum';
 import { IStatusPedido } from './../../models/IStatusPedido';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 
@@ -12,9 +12,11 @@ import { ISituacaoPedido } from './../../models/ISituacaoPedido';
 import { StatusService } from './../../services/status.service';
 
 @Component({
-  selector: 'app-status',
-  templateUrl: './status.component.html',
-  styleUrls: ['./status.component.scss']
+    selector: 'app-status',
+    templateUrl: './status.component.html',
+    styleUrls: ['./status.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class StatusComponent implements OnInit, OnDestroy {
   private _destroySubscribes$ = new Subject<void>();
@@ -39,7 +41,7 @@ export class StatusComponent implements OnInit, OnDestroy {
 
     this.buscarStatusPedido();
 
-    this.route.params.subscribe(
+    this.route.params.pipe(takeUntil(this._destroySubscribes$)).subscribe(
       (params: Params) => {
 
         if (isNaN(+params['idPedido'])) {
@@ -48,7 +50,7 @@ export class StatusComponent implements OnInit, OnDestroy {
           this.idPedido = +params['idPedido'];
         }
 
-        this.buscarSituacaoPedido(this.idPedido);
+        if (this.statusLista.length) this.buscarSituacaoPedido(this.idPedido);
       }
     );
   }
@@ -106,6 +108,7 @@ export class StatusComponent implements OnInit, OnDestroy {
         resp => {
           if (resp.success) {
             this.statusLista = [...resp.payload];
+            if (this.idPedido) this.buscarSituacaoPedido(this.idPedido);
           }
           else {
             this.statusLista = [];
@@ -151,6 +154,10 @@ export class StatusComponent implements OnInit, OnDestroy {
       .subscribe(
         resp => {
           if (resp.success) {
+            if (resp.payload && this.idPedido) {
+              this.onBtnFecharPedidoDisable = true;
+              this.buscarSituacaoPedido(this.idPedido);
+            }
             if (resp.messages.length > 0)
               this._notificao.create(resp.messages[0].tipo, resp.messages[0].titulo, resp.messages[0].mensagem);
           }

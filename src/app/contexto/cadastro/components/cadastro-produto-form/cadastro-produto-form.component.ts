@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { takeUntil, finalize } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -11,9 +11,11 @@ import { ProdutoService } from '../../services/produto.service';
 import { IProduto } from '../../models/produto/IProduto';
 
 @Component({
-  selector: 'component-cadastro-produto-form',
-  templateUrl: './cadastro-produto-form.component.html',
-  styleUrls: ['./cadastro-produto-form.component.scss']
+    selector: 'component-cadastro-produto-form',
+    templateUrl: './cadastro-produto-form.component.html',
+    styleUrls: ['./cadastro-produto-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class CadastroProdutoFormComponent implements OnInit, OnDestroy {
 
